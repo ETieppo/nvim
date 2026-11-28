@@ -47,7 +47,7 @@ vim.opt.shortmess:append 'W'
 -- vim.opt.messagesopt:append 'timeout:4000'
 
 vim.cmd 'autocmd BufRead,BufNewFile *.hurl setfiletype sh'
-vim.cmd.colorscheme 'cherry'
+vim.cmd.colorscheme 'lime'
 
 vim.schedule(function() vim.o.clipboard = 'unnamedplus' end)
 
