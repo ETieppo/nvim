@@ -1,6 +1,6 @@
 ---@type LangDefProps
 return {
-  filetypes = { 'Dockerfile', 'docker' },
+  filetypes = { 'dockerfile', 'docker' },
   treesitter = 'dockerfile',
   deps = { { cmd = 'docker' } },
 }

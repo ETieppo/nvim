@@ -10,6 +10,7 @@ local files = require 'buffer.files.helpers'
 ---@field format? fun(item: any): string
 ---@field display? fun(item: any): string, table
 ---@field should_keep_order? boolean
+---@field should_select_single? boolean
 ---@field steps? Picker.Step[]
 
 ---@class Picker
@@ -65,6 +66,9 @@ local function pick_item(source)
   if #source.items == 0 then
     vim.notify.warn(('No items found for %s'):format(prompt))
     return nil
+  end
+  if source.should_select_single and #source.items == 1 then
+    return source.items[1]
   end
 
   local items = prepare_items(source)

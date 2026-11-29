@@ -238,15 +238,13 @@ function M.load_all_langs()
 end
 
 ---@return table<string, string[]>
-local function get_langs_by_filetype()
+function M.get_langs_by_filetype()
   if langs_by_filetype then return langs_by_filetype end
   langs_by_filetype = {}
   for name, entry in pairs(M.get_langs()) do
-    if #entry.modules > 0 then
-      for _, filetype in ipairs(entry.filetypes or { name }) do
-        langs_by_filetype[filetype] = langs_by_filetype[filetype] or {}
-        table.insert(langs_by_filetype[filetype], name)
-      end
+    for _, filetype in ipairs(entry.filetypes or { name }) do
+      langs_by_filetype[filetype] = langs_by_filetype[filetype] or {}
+      table.insert(langs_by_filetype[filetype], name)
     end
   end
   return langs_by_filetype
@@ -267,8 +265,10 @@ local function load_filetype_langs(args)
   local names = vim.tbl_filter(
     ---@param name string
     ---@return boolean
-    function(name) return not loaded_langs[name] end,
-    get_langs_by_filetype()[args.match] or {}
+    function(name)
+      return not loaded_langs[name] and #M.get_langs()[name].modules > 0
+    end,
+    M.get_langs_by_filetype()[args.match] or {}
   )
   if #names == 0 then return end
 
