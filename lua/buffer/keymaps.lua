@@ -10,12 +10,6 @@ vim.keymap.set(
   vim.diagnostic.setloclist,
   { desc = 'Diagnostic [Q]uickfix list' }
 )
-vim.keymap.set(
-  't',
-  '<Esc><Esc>',
-  '<C-\\><C-n>',
-  { desc = 'Exit terminal mode' }
-)
 
 helpers.set_alt_and_cmd_keymap(
   'n',
