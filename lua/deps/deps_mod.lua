@@ -30,7 +30,7 @@ local helpers = require 'utils.helpers'
 ---@field os? OsInstructionProps
 ---@field depends_on? string
 ---@field min_version? string
----@field push_env? string
+---@field push_env? string|string[]
 ---@field push_to_path? string|OsInstructionProps
 ---@field release? ReleaseProps
 ---@field supported_os? OsNameEnum[]
@@ -157,6 +157,16 @@ local function lacks_rc_entry(references, shell)
     and not shell:has_rc_entry(references)
 end
 
+---@param push_env string|string[]|nil
+---@param shell Shell
+---@return string[]
+local function find_missing_env_lines(push_env, shell)
+  return vim.tbl_filter(
+    function(line) return lacks_rc_entry({ line }, shell) end,
+    helpers.ensure_list(push_env)
+  )
+end
+
 ---@param source string|nil
 ---@param shell Shell
 ---@return boolean
@@ -258,7 +268,7 @@ function M.find_missing(deps, environment)
       local shell = active_environment.shell
       return not is_installed(dep, active_environment)
         or lacks_path_export(get_extracted_env_path(dep.push_to_path), shell)
-        or lacks_rc_entry(dep.push_env and { dep.push_env }, shell)
+        or #find_missing_env_lines(dep.push_env, shell) > 0
     end,
     filter_supported(deps, active_environment.os_name)
   )
@@ -324,24 +334,27 @@ function M.plan(deps, environment)
     end
 
     local label = (dep.lang or dep.cmd):upper()
-    local env_line, path_source = dep.push_env, dep.push_to_path
+    local path_source = get_extracted_env_path(dep.push_to_path)
     local reachable = installed or install_command ~= nil
-    local exports_env = reachable
-      and not exported_entries[env_line or '']
-      and lacks_rc_entry(env_line and { env_line }, shell)
+    local env_lines = reachable
+        and vim.tbl_filter(
+          function(line) return not exported_entries[line] end,
+          find_missing_env_lines(dep.push_env, shell)
+        )
+      or {}
     local exports_path = reachable
       and not exported_entries[path_source or '']
-      and lacks_path_export(get_extracted_env_path(path_source), shell)
+      and lacks_path_export(path_source, shell)
     ---@type string[]
     local steps = {}
 
-    if exports_env then
+    for _, env_line in ipairs(env_lines) do
       exported_entries[env_line] = true
       table.insert(steps, shell:build_rc_append(label, env_line))
-      table.insert(steps, shell:build_rc_source())
     end
+    if #env_lines > 0 then table.insert(steps, shell:build_rc_source()) end
     if install_command then table.insert(steps, install_command) end
-    if exports_path then
+    if path_source and exports_path then
       exported_entries[path_source] = true
       table.insert(steps, shell:build_path_export(label, path_source))
     end
