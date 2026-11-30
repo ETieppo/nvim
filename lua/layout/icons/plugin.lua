@@ -22,7 +22,7 @@ local type_colors = {
   { file_type = 'controller', color = '#42A5F5' },
   { file_type = 'decorator', color = '#C0CA33' },
   { file_type = 'directive', color = '#AB48BC' },
-  { file_type = 'dto', color = '#9CCC65' },
+  { file_type = 'dto', color = '#9A5B13' },
   { file_type = 'const', color = '#9A5B13' },
   { file_type = 'enum', color = '#4F46E5' },
   { file_type = 'entity', color = '#BCAAA4' },
@@ -36,11 +36,15 @@ local type_colors = {
   { file_type = 'listener', color = '#F48FB1' },
   { file_type = 'plugin', color = '#8B5CF6' },
   { file_type = 'middleware', color = '#7E57C2' },
-  { file_type = 'module', color = '#E63936' },
-  { file_type = 'mod', color = '#E63936' },
-  { file_type = 'init', color = '#E63936' },
-  { file_type = 'pipe', color = '#FF7043' },
+  { file_type = 'module', color = '#ac0000' },
+  { file_type = 'mod', color = '#ac0000' },
+  { file_type = 'init', color = '#ac0000' },
+  { file_type = 'index', color = '#ac0000' },
+  { file_type = 'main', color = '#ac0000' },
+  { file_type = 'loader', color = '#ac0000' },
+  { file_type = 'pipe', color = '#e63300' },
   { file_type = 'processor', color = '#FFB74D' },
+  { file_type = 'log', color = '#FFB74D' },
   { file_type = 'provider', color = '#FFE082' },
   { file_type = 'repository', color = '#78909C' },
   { file_type = 'resolver', color = '#FFC0CB' },
@@ -48,6 +52,20 @@ local type_colors = {
   { file_type = 'service', color = '#FFCA29' },
   { file_type = 'strategy', color = '#66BB6A' },
   { file_type = 'subscriber', color = '#4DD0E1' },
+  { file_type = 'factory', color = '#ff008a' },
+  { file_type = 'cmd', color = '#ff008a' },
+  { file_type = 'command', color = '#ff008a' },
+  { file_type = 'container', color = '#005c62' },
+  { file_type = 'spec', color = '#00faef' },
+  { file_type = 'test', color = '#00faef' },
+  { file_type = 'modal', color = '#3346fc' },
+  { file_type = 'helper', color = '#8bc34a' },
+  { file_type = 'util', color = '#8bc34a' },
+  { file_type = 'lib', color = '#8bc34a' },
+  { file_type = 'library', color = '#8bc34a' },
+  { file_type = 'page', color = '#FF7043' },
+  { file_type = 'setup', color = '#565c16' },
+  { file_type = 'prop', color = '#9A5B13' },
 }
 
 ---@type IconLangDefinition[]
@@ -74,7 +92,7 @@ local custom_icons = {
   kf = KOF_ICON,
   ['ng-template'] = {
     icon = '\u{E83B}',
-    color = '#E63936',
+    color = '#ac0000',
     name = 'NestTemplate',
   },
 }
@@ -93,12 +111,17 @@ local function build_language_icons()
   local icons = {}
   for _, lang in ipairs(apply_langs) do
     for _, type_color in ipairs(type_colors) do
-      local file_type = type_color.file_type
-      icons[file_type .. '.' .. lang.suffix] = {
-        icon = lang.icon,
-        color = type_color.color,
-        name = lang.icon_prefix .. file_type:gsub('^%l', string.upper),
-      }
+      for _, suf in ipairs { '', 's' } do
+        local ft = type_color.file_type
+        local file_type = (suf == 's' and ft:match 'y$')
+            and ft:sub(1, -2) .. 'ies'
+          or ft .. suf
+        icons[file_type .. '.' .. lang.suffix] = {
+          icon = lang.icon,
+          color = type_color.color,
+          name = lang.icon_prefix .. file_type:gsub('^%l', string.upper),
+        }
+      end
     end
   end
   return icons
