@@ -1,5 +1,5 @@
 local async = require 'utils.async'
-local music_config = require 'layout.music.def'
+local music_config = require 'layout.music.toolchain'
 local storage = require 'utils.storage'
 
 ---@class MusicCredentialsProps
@@ -27,6 +27,7 @@ local function ask(prompt)
   local answer = async.await(
     function(resolve) vim.ui.input({ prompt = prompt }, resolve) end
   )
+  if not answer then return nil end
   return is_filled(answer) and vim.trim(answer) or nil
 end
 

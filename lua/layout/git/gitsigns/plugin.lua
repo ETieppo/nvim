@@ -113,7 +113,7 @@ plugins.record {
   ---@module 'gitsigns'
   ---@return GitsignsOptsProps
   opts = function()
-    local sign_chars = require 'layout.git.def'
+    local sign_chars = require 'layout.git.const'
     return {
       signs = {
         add = { text = sign_chars.unstaged },

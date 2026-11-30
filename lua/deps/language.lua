@@ -1,6 +1,6 @@
 local deps_command = require 'deps.commands'
 local deps_mod = require 'deps.deps_mod'
-local lang_registry = require 'core.lang.registry'
+local lang_registry = require 'core.toolchain.registry'
 local helpers = require 'utils.helpers'
 local lsp_registry = require 'core.lsp.registry'
 local dap_registry = require 'core.dap.registry'
@@ -131,7 +131,7 @@ end
 
 ---@param name_or_short string
 function M.install_lang_deps(name_or_short)
-  require('core.lang.def_index').load_all_langs()
+  require('core.toolchain.index').load_all_langs()
   local lang = lang_registry.find_lang(name_or_short)
   if not lang then
     vim.notify('No config to install\n' .. name_or_short .. ' deps (#_#)')

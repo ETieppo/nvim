@@ -1,12 +1,12 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.zig.def'
+local toolchain = require 'servers.zig.toolchain'
 
 local zig = vim.fn.exepath 'zig'
 
 lsp.record_lsp {
   deps = { { install_command = 'zvm install lts --zls' } },
   cmd = { 'zls' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { 'build.zig', '.git' },
   settings = {
     zls = {

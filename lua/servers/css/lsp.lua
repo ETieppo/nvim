@@ -1,12 +1,12 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.css.def'
+local toolchain = require 'servers.css.toolchain'
 
 local STYLESHEET_SETTINGS =
   { validate = true, lint = { unknownAtRules = 'ignore' } }
 
 lsp.record_lsp {
   cmd = { 'vscode-css-language-server', '--stdio' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { 'package.json', '.git' },
   capabilities = function()
     local capabilities = vim.lsp.protocol.make_client_capabilities()

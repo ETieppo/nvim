@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.cpp.def'
+local toolchain = require 'servers.cpp.toolchain'
 
 lsp.record_lsp {
   deps = { { install_command = 'llvm', os = { linux = 'clang' } } },
@@ -12,7 +12,7 @@ lsp.record_lsp {
     '--function-arg-placeholders',
     '--fallback-style=llvm',
   },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = {
     '.clangd',
     '.clang-tidy',

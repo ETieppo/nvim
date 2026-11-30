@@ -1,5 +1,5 @@
 local helpers = require 'utils.helpers'
-local lang_registry = require 'core.lang.registry'
+local lang_registry = require 'core.toolchain.registry'
 local deps_mod = require 'deps.deps_mod'
 
 ---@type string
@@ -77,6 +77,7 @@ function M.record_lsp(config)
   local lang_name = helpers.get_caller_directory_name()
   local lsp_name = lang_registry.resolve_lsp_name(lang_name)
   if vim.list_contains(recorded_lsps, lsp_name) then return end
+
   deps_mod.record_tool_deps(
     recorded_deps,
     lang_name,
@@ -86,6 +87,7 @@ function M.record_lsp(config)
   config.deps = nil
   recorded_configs[lsp_name] = config
   table.insert(recorded_lsps, lsp_name)
+
   if are_lsps_enabled then
     apply_lsp_config(lsp_name)
     vim.lsp.enable(lsp_name)

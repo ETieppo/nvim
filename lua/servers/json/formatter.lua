@@ -1,7 +1,7 @@
 local fmt = require 'core.formatter.registry'
-local def = require 'servers.json.def'
+local toolchain = require 'servers.json.toolchain'
 
 fmt.record_fmt {
-  lang = def.filetypes,
+  lang = toolchain.filetypes,
   formatter = 'oxfmt',
 }

@@ -1,9 +1,9 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.codeterraform.def'
+local toolchain = require 'servers.codeterraform.toolchain'
 
 lsp.record_lsp {
-  cmd = { 'bun', def.SERVER_DIRECTORY .. '/server.cjs', '--stdio' },
-  filetypes = def.filetypes,
-  root_markers = { def.ROOT_MARKER },
+  cmd = { 'bun', toolchain.SERVER_DIRECTORY .. '/server.cjs', '--stdio' },
+  filetypes = toolchain.filetypes,
+  root_markers = { toolchain.ROOT_MARKER },
   workspace_required = true,
 }

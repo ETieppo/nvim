@@ -1,0 +1,2 @@
+---@type LangToolchainProps
+return {}

@@ -1,9 +1,9 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.glsl.def'
+local toolchain = require 'servers.glsl.toolchain'
 
 lsp.record_lsp {
   deps = { { install_command = 'glsl_analyzer-bin' } },
   cmd = { 'glsl_analyzer' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { '.git' },
 }

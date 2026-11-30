@@ -202,12 +202,12 @@ end
 ---@param steps Picker.Step[]
 local function pick_buffer_doc(steps)
   local filetype = vim.bo.filetype
-  local def_index = require 'core.lang.def_index'
-  local langs = def_index.get_langs()
+  local toolchain_index = require 'core.toolchain.index'
+  local langs = toolchain_index.get_langs()
   local installed_docs = require('devdocs').GetInstalledDocs()
   ---@type table<string, boolean>
   local doc_names = { [filetype] = true }
-  for _, name in ipairs(def_index.get_langs_by_filetype()[filetype] or {}) do
+  for _, name in ipairs(toolchain_index.get_langs_by_filetype()[filetype] or {}) do
     for _, doc in
       ipairs(require('utils.helpers').ensure_list(langs[name].doc or name))
     do

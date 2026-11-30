@@ -1,7 +1,7 @@
 local dap = require 'core.dap.registry'
-local def = require 'servers.cpp.def'
+local toolchain = require 'servers.cpp.toolchain'
 
 dap.record_dap {
   adapter = 'lldb',
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
 }

@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.yaml.def'
+local toolchain = require 'servers.yaml.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -9,6 +9,6 @@ lsp.record_lsp {
     },
   },
   cmd = { 'yaml-language-server', '--stdio' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = {},
 }

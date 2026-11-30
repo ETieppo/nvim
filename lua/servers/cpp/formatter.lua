@@ -1,8 +1,8 @@
 local fmt = require 'core.formatter.registry'
-local def = require 'servers.cpp.def'
+local toolchain = require 'servers.cpp.toolchain'
 
 fmt.record_fmt {
-  lang = def.filetypes,
+  lang = toolchain.filetypes,
   formatter = 'clang-format',
   deps = { { os = { linux = 'clang' } } },
 }

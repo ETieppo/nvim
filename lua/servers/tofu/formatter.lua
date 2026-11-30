@@ -1,8 +1,8 @@
 local fmt = require 'core.formatter.registry'
-local def = require 'servers.tofu.def'
+local toolchain = require 'servers.tofu.toolchain'
 
 fmt.record_fmt {
-  lang = def.TERRAFORM,
+  lang = toolchain.TERRAFORM,
   formatter = 'tofu_fmt',
   deps = { { cmd = 'tofu' } },
 }

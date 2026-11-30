@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.docker.def'
+local toolchain = require 'servers.docker.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -9,5 +9,5 @@ lsp.record_lsp {
     },
   },
   cmd = { 'docker-langserver', '--stdio' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
 }

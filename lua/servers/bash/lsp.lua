@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.bash.def'
+local toolchain = require 'servers.bash.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -11,7 +11,7 @@ lsp.record_lsp {
     { cmd = 'shfmt' },
   },
   cmd = { 'bash-language-server', 'start' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { '.git' },
   settings = {
     bashIde = {

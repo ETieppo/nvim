@@ -2,7 +2,7 @@ require 'layout.toast.notify'
 require 'layout.toast.messages'
 require 'deps.nvim_deps'
 local plugins = require 'deps.plugins'
-local lang_index = require 'core.lang.def_index'
+local lang_index = require 'core.toolchain.index'
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
 local LUA_DIRECTORY = vim.fn.stdpath 'config' .. '/lua'
 local DATA_DIRECTORY_PATTERN = '/data/'
@@ -28,7 +28,7 @@ local deferred_group = vim.api.nvim_create_augroup('loader-deferred', {})
 local function load_deferred_modules()
   vim.api.nvim_del_augroup_by_id(deferred_group)
   lang_index.activate()
-  require('core.lang.registry').apply_filetypes()
+  require('core.toolchain.registry').apply_filetypes()
   require('core.treesitter.registry').apply_language_filetypes()
   require('core.lsp.registry').enable_lsps()
   for _, module_name in ipairs(deferred_modules) do

@@ -1,4 +1,4 @@
 require('core.linter.registry').record_linter {
-  lang = require('servers.typescript.def').filetypes,
+  lang = require('servers.typescript.toolchain').filetypes,
   linter = 'oxlint',
 }

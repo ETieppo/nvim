@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.emmet.def'
+local toolchain = require 'servers.emmet.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -9,7 +9,7 @@ lsp.record_lsp {
     },
   },
   cmd = { 'emmet-language-server', '--stdio' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { '.git' },
   init_options = {
     showAbbreviationSuggestions = true,

@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.json.def'
+local toolchain = require 'servers.json.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -9,6 +9,6 @@ lsp.record_lsp {
     },
   },
   cmd = { 'vscode-json-language-server', '--stdio' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { '.git' },
 }

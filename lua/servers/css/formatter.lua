@@ -1,7 +1,7 @@
 local fmt = require 'core.formatter.registry'
-local def = require 'servers.css.def'
+local toolchain = require 'servers.css.toolchain'
 
 fmt.record_fmt {
-  lang = def.filetypes,
+  lang = toolchain.filetypes,
   formatter = 'prettierd',
 }

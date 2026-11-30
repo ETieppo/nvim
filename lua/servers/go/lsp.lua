@@ -1,5 +1,5 @@
 local lsp = require 'core.lsp.registry'
-local def = require 'servers.go.def'
+local toolchain = require 'servers.go.toolchain'
 
 lsp.record_lsp {
   deps = {
@@ -9,7 +9,7 @@ lsp.record_lsp {
     },
   },
   cmd = { 'gopls' },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   root_markers = { 'go.work', 'go.mod', '.git', '.hg' },
   init_options = { usePlaceholders = true },
 }

@@ -1,8 +1,8 @@
 local fmt = require 'core.formatter.registry'
-local def = require 'servers.wgsl.def'
+local toolchain = require 'servers.wgsl.toolchain'
 
 fmt.record_fmt {
-  lang = def.filetypes,
+  lang = toolchain.filetypes,
   formatter = 'wgslfmt',
   deps = {
     {

@@ -1,5 +1,5 @@
 local dap = require 'core.dap.registry'
-local def = require 'servers.typescript.def'
+local toolchain = require 'servers.typescript.toolchain'
 
 dap.record_dap {
   adapter = {
@@ -17,7 +17,7 @@ dap.record_dap {
         },
       },
     },
-    configuration_defaults = { sourceMaps = true },
+    configuration_toolchainaults = { sourceMaps = true },
     ---@param path string
     ---@return dap.Adapter
     build = function(path)
@@ -35,7 +35,7 @@ dap.record_dap {
       }
     end,
   },
-  filetypes = def.filetypes,
+  filetypes = toolchain.filetypes,
   configurations = {
     { program = '${file}' },
     {
