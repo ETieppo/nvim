@@ -38,8 +38,7 @@ local function wrap_pre_contents_in_code(html)
     html:gsub(PRE_BLOCK_PATTERN, function(attributes, contents)
       if contents:find '^%s*<code' then return nil end
       local language = attributes:match(PRE_LANGUAGE_PATTERN)
-      local class = language and (' class="language-%s"'):format(language)
-        or ''
+      local class = language and (' class="language-%s"'):format(language) or ''
       return ('<pre><code%s>%s</code></pre>'):format(class, contents)
     end)
   )
@@ -277,7 +276,11 @@ plugins.record {
     local convert_html_to_markdown = devdocs_docs.ConvertHtmlToMarkdown
     -- TODO:
     -- FIX: pandoc >= 3.11 (jgm/pandoc#11810) reads <pre> without <code> as plain text with hard line breaks; drop this wrap once maskudo/devdocs.nvim wraps it upstream
-    devdocs_docs.ConvertHtmlToMarkdown = function(html, output_file, callback)
+    devdocs_docs.ConvertHtmlToMarkdown = function(
+      html,
+      output_file,
+      callback
+    )
       convert_html_to_markdown(
         wrap_pre_contents_in_code(html),
         output_file,

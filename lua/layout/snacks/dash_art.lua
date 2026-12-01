@@ -8,7 +8,7 @@ local ART_CACHE_DIRECTORY = vim.fn.stdpath 'cache' .. '/dash_art'
 local ART_HEIGHT_RATIO = 0.90
 ---@type integer?
 local recording_job_id = nil
-  local ASCII_ART = [[
+local ASCII_ART = [[
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⣀⠀⠀⠀⠀⢰⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠈⠳⣄⡀⠀⠘⣇⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
 ⠀⠀⠀⠀⠀⣤⣦⣤⣀⣀⣀⣤⣤⣀⠀⠀⠀⢀⣠⡆⠀⠀⠀⠀⠀⠀⠀⠀⠐⠚⠉⢉⣉⣛⣿⣿⣷⣶⣿⣿⣦⣀⢻⣦⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀
@@ -44,24 +44,27 @@ local function record_art(image_path, cache_file, width, height)
   if recording_job_id then vim.fn.jobstop(recording_job_id) end
   ---@type string[]
   local chunks = {}
-  recording_job_id = vim.fn.jobstart({ 'pixterm', '-d', '2', '-s', '1', image_path }, {
-    pty = true,
-    width = width,
-    height = height,
-    on_stdout = function(_, data)
-      chunks[#chunks + 1] = table.concat(data, '\n')
-    end,
-    on_exit = function(job_id, code)
-      if recording_job_id == job_id then recording_job_id = nil end
-      if code ~= 0 then return end
-      vim.fn.mkdir(ART_CACHE_DIRECTORY, 'p')
-      local temporary_file = cache_file .. '.tmp'
-      local file = assert(vim.uv.fs_open(temporary_file, 'w', 420))
-      vim.uv.fs_write(file, table.concat(chunks))
-      vim.uv.fs_close(file)
-      vim.uv.fs_rename(temporary_file, cache_file)
-    end,
-  })
+  recording_job_id = vim.fn.jobstart(
+    { 'pixterm', '-d', '2', '-s', '1', image_path },
+    {
+      pty = true,
+      width = width,
+      height = height,
+      on_stdout = function(_, data)
+        chunks[#chunks + 1] = table.concat(data, '\n')
+      end,
+      on_exit = function(job_id, code)
+        if recording_job_id == job_id then recording_job_id = nil end
+        if code ~= 0 then return end
+        vim.fn.mkdir(ART_CACHE_DIRECTORY, 'p')
+        local temporary_file = cache_file .. '.tmp'
+        local file = assert(vim.uv.fs_open(temporary_file, 'w', 420))
+        vim.uv.fs_write(file, table.concat(chunks))
+        vim.uv.fs_close(file)
+        vim.uv.fs_rename(temporary_file, cache_file)
+      end,
+    }
+  )
 end
 
 ---@param width integer
