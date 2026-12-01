@@ -1,4 +1,4 @@
-local lang_deps = require 'deps.language'
+local lang_deps = require 'core.toolchain.language'
 
 vim.api.nvim_create_autocmd('FileType', {
   group = vim.api.nvim_create_augroup('lang-missing-deps', { clear = true }),

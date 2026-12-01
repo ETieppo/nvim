@@ -37,6 +37,6 @@ local p = {
   tagAttr = '#556779',
 }
 
-require('theme.loader').load('lime', p)
+require('core.theme.loader').load('lime', p)
 
 return p

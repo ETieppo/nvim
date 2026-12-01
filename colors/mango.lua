@@ -37,6 +37,6 @@ local p = {
   tagAttr = '#556779',
 }
 
-require('theme.loader').load('mango', p)
+require('core.theme.loader').load('mango', p)
 
 return p

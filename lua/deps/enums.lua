@@ -28,4 +28,9 @@ M.ShellNameEnum = {
   powershell = 'powershell',
 }
 
+---@enum DepsEventEnum
+M.DepsEventEnum = {
+  install_terminal_opened = 'DepsInstallTerminalOpened',
+}
+
 return M

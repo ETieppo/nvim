@@ -37,6 +37,6 @@ local p = {
   ornamentInactiveBg = '#101414',
 }
 
-require('theme.loader').load('midnight', p)
+require('core.theme.loader').load('midnight', p)
 
 return p

@@ -1,6 +1,6 @@
 local os_mod = require 'deps.sys'
-local window = require 'buffer.window.dashboard'
 local OsNameEnum = require('deps.enums').OsNameEnum
+local DepsEventEnum = require('deps.enums').DepsEventEnum
 local ShellNameEnum = require('deps.enums').ShellNameEnum
 
 ---@class ShellDefinitionProps
@@ -177,7 +177,10 @@ function Shell:chain(steps) return table.concat(steps, POSIX_COMMAND_SEPARATOR) 
 ---@param commands string[]
 ---@param on_exit fun()
 function Shell:run_in_terminal(commands, on_exit)
-  window.close_dashboard()
+  vim.api.nvim_exec_autocmds(
+    'User',
+    { pattern = DepsEventEnum.install_terminal_opened }
+  )
   vim.cmd.tabnew()
   vim.fn.jobstart(self:build_argv(self:join(commands)), {
     term = true,

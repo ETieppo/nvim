@@ -37,6 +37,6 @@ local p = {
   tagAttr = '#556779',
 }
 
-require('theme.loader').load('kiwi', p)
+require('core.theme.loader').load('kiwi', p)
 
 return p

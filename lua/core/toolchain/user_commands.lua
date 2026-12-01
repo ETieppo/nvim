@@ -1,5 +1,5 @@
 local deps_command = require 'deps.commands'
-local lang_deps = require 'deps.language'
+local lang_deps = require 'core.toolchain.language'
 
 deps_command.create_deps_user_command {
   name = 'Lang',

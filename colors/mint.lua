@@ -37,6 +37,6 @@ local p = {
   tagAttr = '#556779',
 }
 
-require('theme.loader').load('mint', p)
+require('core.theme.loader').load('mint', p)
 
 return p

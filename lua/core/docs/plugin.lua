@@ -128,7 +128,7 @@ end
 ---@param entry DocEntryProps
 ---@return string|nil path
 local function open_doc_entry(entry)
-  local path = require('buffer.telescope.picker'):readonly(entry.file)
+  local path = require('core.telescope.picker'):readonly(entry.file)
   if not path or not entry.fragment then return path end
 
   local encoded_fragment = entry.fragment:gsub(
@@ -217,7 +217,7 @@ local function pick_buffer_doc(steps)
     function(doc) return doc_names[get_doc_base_name(doc)] == true end,
     installed_docs
   )
-  require('buffer.telescope.picker'):find {
+  require('core.telescope.picker'):find {
     prompt = 'Select Language',
     items = #buffer_docs > 0 and buffer_docs or installed_docs,
     should_select_single = true,
@@ -226,7 +226,7 @@ local function pick_buffer_doc(steps)
 end
 
 local function search_doc()
-  local picker = require 'buffer.telescope.picker'
+  local picker = require 'core.telescope.picker'
   pick_buffer_doc {
     doc_sections,
     picker.find,
@@ -237,7 +237,7 @@ local function search_doc()
 end
 
 local function grep_doc()
-  local picker = require 'buffer.telescope.picker'
+  local picker = require 'core.telescope.picker'
   pick_buffer_doc { require('devdocs').GetDocDir, picker.grep, picker.readonly }
 end
 
