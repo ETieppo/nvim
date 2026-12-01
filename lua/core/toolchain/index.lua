@@ -7,7 +7,7 @@ local helpers = require 'utils.helpers'
 ---@field short? string
 ---@field lsp? string
 ---@field filetypes? string[]
----@field depends_on? string|string[]
+---@field depends_on? DependsOnReferencesProps
 ---@field deps? DepProps[]
 ---@field treesitter? string|string[]
 ---@field treesitter_install? TreesitterInstallInfoProps

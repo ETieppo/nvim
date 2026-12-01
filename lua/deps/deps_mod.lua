@@ -21,6 +21,20 @@ local helpers = require 'utils.helpers'
 ---@field bin_subdir? string
 ---@field wrapper? ReleaseWrapperProps
 
+---@class GitProps
+---@field repo string
+---@field build_command string
+
+---@class ArchiveProps
+---@field url string
+---@field build_command string
+
+---@class DependsOnProps
+---@field toolchain string
+---@field version? string
+
+---@alias DependsOnReferencesProps string|DependsOnProps|(string|DependsOnProps)[]
+
 ---@class DepProps
 ---@field cmd string
 ---@field lang? string
@@ -28,11 +42,14 @@ local helpers = require 'utils.helpers'
 ---@field check_cmd? string
 ---@field install_command? string
 ---@field os? OsInstructionProps
----@field depends_on? string
+---@field depends_on? string|DependsOnProps
 ---@field min_version? string
+---@field version? string|string[]
 ---@field push_env? string|string[]
 ---@field push_to_path? string|OsInstructionProps
 ---@field release? ReleaseProps
+---@field git? GitProps
+---@field archive? ArchiveProps
 ---@field supported_os? OsNameEnum[]
 
 ---@class ToolDepProps : DepProps
@@ -56,14 +73,15 @@ local OS_INSTRUCTION_KEYS = {
 local SHELL_CHARACTERS_PATTERN = '[%s|&;$()<>`\'"]'
 local VERSION_FLAGS = { '--version', 'version', '-version' }
 local RELEASES_DIR_NAME = 'debug-adapters'
-local RELEASE_DOWNLOAD_STEPS = {
+local ARCHIVE_DOWNLOAD_STEPS = {
+  'curl -fsSL -o "$temporary_dir/archive" "$url"',
+  'case "$url" in *.tar.gz|*.tgz) tar -xzf "$temporary_dir/archive" -C "$dir" ;; *) unzip -q "$temporary_dir/archive" -d "$dir" ;; esac',
+}
+local RELEASE_DOWNLOAD_STEPS = vim.list_extend({
   'test -n "$url"',
   'rm -rf "$dir"',
   'mkdir -p "$dir"',
-  'curl -fsSL -o "$dir/asset" "$url"',
-  'case "$url" in *.tar.gz|*.tgz) tar -xzf "$dir/asset" -C "$dir" ;; *) unzip -q "$dir/asset" -d "$dir" ;; esac',
-  'rm "$dir/asset"',
-}
+}, ARCHIVE_DOWNLOAD_STEPS)
 
 ---@param package_manager_name PackageManagerNameEnum
 ---@param package_name string
@@ -138,14 +156,48 @@ local function find_version(dep, environment)
 end
 
 ---@param dep DepProps
+---@return string[]
+local function get_declared_versions(dep)
+  return vim.list_slice(helpers.ensure_list(dep.version or {}))
+end
+
+---@param dep DepProps
+---@param versions string[]
+---@return DepProps
+function M.add_required_versions(dep, versions)
+  return vim.tbl_extend('force', dep, {
+    version = vim.list_extend(get_declared_versions(dep), versions),
+  })
+end
+
+---@param dep DepProps
+---@return string[]
+function M.get_required_versions(dep)
+  local required_versions = get_declared_versions(dep)
+  if dep.min_version then
+    table.insert(required_versions, '>=' .. dep.min_version)
+  end
+  return required_versions
+end
+
+---@param dep DepProps
 ---@param environment InstallEnvironmentProps
 ---@return boolean
 local function is_installed(dep, environment)
   if not is_present(dep, environment) then return false end
-  if not dep.min_version then return true end
+  local required_versions = M.get_required_versions(dep)
+  if #required_versions == 0 then return true end
 
   local version = find_version(dep, environment)
-  return version ~= nil and not vim.version.lt(version, dep.min_version)
+  return version ~= nil
+    and vim.iter(required_versions):all(
+      ---@param spec string
+      ---@return boolean
+      function(spec)
+        local range = vim.version.range(spec)
+        return range ~= nil and range:has(version)
+      end
+    )
 end
 
 ---@param references string[]|nil
@@ -182,6 +234,21 @@ local function get_release_dir(cmd)
   return vim.fs.joinpath(vim.fn.stdpath 'data', RELEASES_DIR_NAME, cmd)
 end
 
+---@param steps string[]
+---@param build_command? string
+---@return string
+local function build_temporary_dir_command(steps, build_command)
+  if build_command then
+    steps = vim.list_extend(vim.list_slice(steps), {
+      'cd "$temporary_dir"',
+      build_command,
+    })
+  end
+  return '(temporary_dir=$(mktemp -d) && '
+    .. table.concat(steps, ' && ')
+    .. '; steps_status=$?; rm -rf "$temporary_dir"; exit "$steps_status")'
+end
+
 ---@param cmd string
 ---@param release ReleaseProps
 ---@return string
@@ -208,7 +275,25 @@ local function build_release_command(cmd, release)
     })
   end
 
-  return table.concat(steps, ' && ')
+  return build_temporary_dir_command(steps)
+end
+
+---@param git GitProps
+---@return string
+local function build_git_command(git)
+  return build_temporary_dir_command({
+    ('git clone --depth 1 https://github.com/%s.git "$temporary_dir"'):format(
+      git.repo
+    ),
+  }, git.build_command)
+end
+
+---@param archive ArchiveProps
+---@return string
+local function build_archive_command(archive)
+  local steps = { ("url='%s'"):format(archive.url), 'dir="$temporary_dir"' }
+  vim.list_extend(steps, ARCHIVE_DOWNLOAD_STEPS)
+  return build_temporary_dir_command(steps, archive.build_command)
 end
 
 ---@param dep DepProps
@@ -221,8 +306,10 @@ local function select_instruction(dep, environment)
     if by_os[key] ~= nil then return by_os[key] end
   end
 
-  if dep.release and environment.os_name ~= OsNameEnum.windows then
-    return build_release_command(dep.cmd, dep.release)
+  if environment.os_name ~= OsNameEnum.windows then
+    if dep.release then return build_release_command(dep.cmd, dep.release) end
+    if dep.git then return build_git_command(dep.git) end
+    if dep.archive then return build_archive_command(dep.archive) end
   end
   return dep.install_command or dep.cmd
 end

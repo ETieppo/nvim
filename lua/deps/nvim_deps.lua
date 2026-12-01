@@ -18,6 +18,8 @@ local SOLOIST_ARCHIVE_BY_OS_AND_MACHINE = {
   },
   [OsNameEnum.macos] = { arm64 = 'osx_arm64' },
 }
+local archives = SOLOIST_ARCHIVE_BY_OS_AND_MACHINE[os_mod.get_name() or '']
+local archive = archives and archives[vim.uv.os_uname().machine]
 
 ---@type DepProps[]
 local nvim_deps = {
@@ -79,39 +81,29 @@ local function notify_missing_nvim_deps()
 end
 
 if profile.is_max_profile() then
-  local archives = SOLOIST_ARCHIVE_BY_OS_AND_MACHINE[os_mod.get_name() or '']
-  local archive = archives and archives[vim.uv.os_uname().machine]
-  if not archive then return {} end
-
-  vim.list_extend(nvim_deps, {
-    { cmd = 'pandoc' },
-    {
-      cmd = 'soloist',
-      install_command = table
-        .concat({
-          'dir=$(mktemp -d)',
-          'curl -fsSL -o "$dir/soloist.tar.gz" %s',
-          'tar -xzf "$dir/soloist.tar.gz" -C "$dir"',
-          'mkdir -p "$HOME/.local/bin"',
-          'install -m 755 "$dir/soloist" "$HOME/.local/bin/soloist"',
-          'rm -rf "$dir"',
-        }, ' && ')
-        :format(
-          ('https://soloist-builds.spotifycdn.com/soloist_release_%s.tar.gz'):format(
+  table.insert(nvim_deps, { cmd = 'pandoc' })
+  if archive then
+    vim.list_extend(nvim_deps, {
+      {
+        cmd = 'soloist',
+        archive = {
+          url = ('https://soloist-builds.spotifycdn.com/soloist_release_%s.tar.gz'):format(
             archive
-          )
-        ),
-    },
-    {
-      cmd = 'soloist_mpris_adapter',
-      depends_on = 'cargo',
-      supported_os = {
-        OsNameEnum.linux,
-        OsNameEnum.macos,
+          ),
+          build_command = 'mkdir -p "$HOME/.local/bin" && install -m 755 soloist "$HOME/.local/bin/soloist"',
+        },
       },
-      install_command = ('cargo install --locked --git https://github.com/etieppo/%s --root "$HOME/.local"'):format 'soloist_mpris_adapter',
-    },
-  })
+      {
+        cmd = 'soloist_mpris_adapter',
+        depends_on = 'cargo',
+        supported_os = {
+          OsNameEnum.linux,
+          OsNameEnum.macos,
+        },
+        install_command = ('cargo install --locked --git https://github.com/etieppo/%s --root "$HOME/.local"'):format 'soloist_mpris_adapter',
+      },
+    })
+  end
 end
 
 deps_mod.add_to_session_path(nvim_deps)

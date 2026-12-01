@@ -80,10 +80,15 @@ end
 function M.notify_missing_deps(props)
   if #props.missing_deps == 0 then return end
 
+  local deps_mod = require 'deps.deps_mod'
   local names = vim.tbl_map(
     ---@param dep DepProps
     ---@return string
-    function(dep) return dep.cmd end,
+    function(dep)
+      local required_versions = deps_mod.get_required_versions(dep)
+      if #required_versions == 0 then return dep.cmd end
+      return dep.cmd .. ' (' .. table.concat(required_versions, ', ') .. ')'
+    end,
     props.missing_deps
   )
   vim.notify(

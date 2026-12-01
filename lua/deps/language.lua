@@ -13,6 +13,7 @@ local LangDepsResolutionDto = require('deps.dtos').LangDepsResolutionDto
 ---@field resolution LangDepsResolutionDto
 ---@field collected_cmds table<string, boolean>
 ---@field visited_references table<string, boolean>
+---@field required_versions table<string, string[]>
 
 ---@class LangDepsModProps
 local M = {}
@@ -72,13 +73,36 @@ local function find_referenced_deps(reference, includes_tool_deps)
   return includes_tool_deps and get_all_lang_deps(lang) or lang.deps
 end
 
----@param references string|string[]|nil
+---@param references DependsOnReferencesProps|nil
 ---@param includes_tool_deps boolean
 ---@param deps DepProps[]
 ---@param collector DepsCollectorProps
 local function collect_deps(references, includes_tool_deps, deps, collector)
-  for _, reference in ipairs(helpers.ensure_list(references or {})) do
+  local reference_entries = type(references) == 'table'
+      and references.toolchain
+      and { references }
+    or helpers.ensure_list(references or {})
+
+  for _, entry in ipairs(reference_entries) do
+    ---@cast entry string|DependsOnProps
+    local reference = type(entry) == 'table' and entry.toolchain or entry
     ---@cast reference string
+    local required_version = type(entry) == 'table' and entry.version or nil
+    if required_version then
+      local version_deps = find_referenced_deps(reference, false) or {}
+      local version_target = vim.iter(version_deps):find(
+        ---@param dep DepProps
+        ---@return boolean
+        function(dep) return dep.cmd == reference end
+      ) or version_deps[#version_deps]
+      if version_target then
+        collector.required_versions[version_target.cmd] = vim.list_extend(
+          collector.required_versions[version_target.cmd] or {},
+          { required_version }
+        )
+      end
+    end
+
     if not collector.visited_references[reference] then
       collector.visited_references[reference] = true
       local referenced_deps =
@@ -113,9 +137,20 @@ function M.resolve_lang_deps(lang)
     resolution = LangDepsResolutionDto.new(),
     collected_cmds = {},
     visited_references = { [lang.lang] = true },
+    required_versions = {},
   }
 
   collect_deps(lang.depends_on, true, get_all_lang_deps(lang), collector)
+  collector.resolution.deps = vim.tbl_map(
+    ---@param dep DepProps
+    ---@return DepProps
+    function(dep)
+      local required_versions = collector.required_versions[dep.cmd]
+      if not required_versions then return dep end
+      return deps_mod.add_required_versions(dep, required_versions)
+    end,
+    collector.resolution.deps
+  )
   return collector.resolution
 end
 
