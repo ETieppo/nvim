@@ -75,13 +75,13 @@ forcing you to refactor entire files (also no idea how)
 
 the organization i only managed to fix now, after 4 months. the worst case
 was languages, to add a new one i had to touch core, formatters and lsp,
-ridiculously fragmented. today i have 1 file per language, and that file is
+ridiculously fragmented. today i have 1 folder per language, and that files is
 responsible for registering everything. if it's gone, the language simply stops
 existing
 
-and the gui, holy shit, talk about something that was a pain. the day i found
-out it could look the way i imagined was when my world fell apart. today it's
-exactly how i work, think, or even edit. it's almost flawless, i just need to
+and the gui, holy shit, talk about something that was a pain. the day I found
+out it could look the way i imagined, was when my world fell apart. today it's
+exactly how I work, think, or even edit. it's almost flawless, I just need to
 finish organizing it, and there might be some little bug hiding somewhere since
 there are no tests
 
