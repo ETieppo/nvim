@@ -94,7 +94,16 @@ plugins.record {
       end,
     })
 
+    ---@type table<string, boolean>
+    local hidden_lsp_names = {}
+    for lang_name in pairs(require('core.toolchain.index').get_langs()) do
+      hidden_lsp_names[lang_name] = false
+    end
+
     require('slimline').setup {
+      configs = {
+        filetype_lsp = { map_lsps = hidden_lsp_names },
+      },
       components = {
         center = {
           function()

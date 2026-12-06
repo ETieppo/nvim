@@ -10,4 +10,16 @@ M.ToastLevelEnum = {
   success = 'success',
 }
 
+---@enum ToastEventEnum
+M.ToastEventEnum = {
+  undo_limit_reached = 'ToastUndoLimitReached',
+  buffer_not_modifiable = 'ToastBufferNotModifiable',
+}
+
+---@enum UndoLimitEnum
+M.UndoLimitEnum = {
+  oldest = 'oldest',
+  newest = 'newest',
+}
+
 return M

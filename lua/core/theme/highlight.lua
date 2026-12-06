@@ -386,6 +386,8 @@ function M.load(p)
   set(0, 'SlimlineModeCommand', { fg = p.fg, bg = p.bg2, bold = true })
   set(0, 'SlimlineModeOther', { fg = p.fg, bg = p.bg2, bold = true })
   set(0, 'SlimlineModeSecondary', { fg = p.fg, bg = p.bg2 })
+  set(0, 'SlimlineErrorSweep', { fg = p.errorFg, bg = p.errorBg })
+  set(0, 'SlimlineInfoSweep', { fg = p.infoFg, bg = p.infoBg })
 
   set(0, 'SlimlineModeNormalSep', { fg = p.bg2, bg = p.bg })
   set(0, 'SlimlineModeNormalSep2Sec', { fg = p.bg2, bg = p.bg2 })
