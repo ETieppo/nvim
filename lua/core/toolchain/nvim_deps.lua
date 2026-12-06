@@ -81,7 +81,10 @@ local function notify_missing_nvim_deps()
 end
 
 if profile.is_max_profile() then
-  table.insert(nvim_deps, { cmd = 'pandoc' })
+  vim.list_extend(nvim_deps, {
+    { cmd = 'pandoc' },
+    { cmd = 'magick', install_command = 'imagemagick' },
+  })
   if archive then
     vim.list_extend(nvim_deps, {
       {

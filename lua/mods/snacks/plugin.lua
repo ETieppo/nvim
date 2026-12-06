@@ -25,6 +25,19 @@ plugins.record {
     image = {
       enabled = true,
       bo = { bufhidden = 'wipe' },
+      convert = {
+        magick = {
+          default = {
+            '{src}[0]',
+            '-scale',
+            '1920x1080>',
+            '-units',
+            'PixelsPerInch',
+            '-density',
+            72,
+          },
+        },
+      },
     },
     dashboard = {
       row = 0,

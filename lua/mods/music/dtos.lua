@@ -3,6 +3,7 @@
 ---@field name string
 ---@field artists string
 ---@field album string
+---@field cover_url string|nil
 
 ---@class PlaylistDto
 ---@field id string
@@ -14,6 +15,8 @@
 ---@field access_token string
 ---@field refresh_token string|nil
 ---@field expires_at integer
+
+local music_config = require 'mods.music.toolchain'
 
 local M = {}
 local TRACK_URI_PREFIX = 'spotify:track:'
@@ -33,6 +36,21 @@ local function join_artist_names(artists)
   return table.concat(names, ARTIST_SEPARATOR)
 end
 
+---@param album table|nil
+---@return string|nil
+local function select_cover_url(album)
+  local cover_url = nil
+  for _, image in ipairs(album and album.images or {}) do
+    if
+      cover_url == nil
+      or (tonumber(image.width) or 0) >= music_config.cover_width
+    then
+      cover_url = image.url
+    end
+  end
+  return cover_url
+end
+
 ---@param uri string
 ---@param record table
 ---@return TrackDto
@@ -42,6 +60,7 @@ local function create_track(uri, record)
     name = record.name or '',
     artists = join_artist_names(record.artists),
     album = record.album and record.album.name or '',
+    cover_url = select_cover_url(record.album),
   }
 end
 

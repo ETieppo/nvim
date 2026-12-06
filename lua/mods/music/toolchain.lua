@@ -17,6 +17,11 @@
 ---@field search_limit integer
 ---@field context_uris_limit integer
 ---@field search_debounce_ms integer
+---@field cover_width integer
+---@field cover_fetch_delay_ms integer
+---@field cover_neighbor_count integer
+---@field cover_gap integer
+---@field cover_current_height_ratio number
 ---@field rate_limit_retries integer
 ---@field rate_limit_max_wait_seconds integer
 ---@field soloist_startup_timeout_ms integer
@@ -59,6 +64,11 @@ return {
   search_limit = 10,
   context_uris_limit = 50,
   search_debounce_ms = 300,
+  cover_width = 300,
+  cover_fetch_delay_ms = 300,
+  cover_neighbor_count = 4,
+  cover_gap = 1,
+  cover_current_height_ratio = 0.4,
   rate_limit_retries = 5,
   rate_limit_max_wait_seconds = 30,
   soloist_startup_timeout_ms = 10000,

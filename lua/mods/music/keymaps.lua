@@ -40,8 +40,14 @@ if profile.is_max_profile() then
   vim.keymap.set(
     'n',
     '<leader>ml',
+    function() require('mods.music.picker').open_liked() end,
+    { desc = '[M]usic [L]iked songs' }
+  )
+  vim.keymap.set(
+    'n',
+    '<leader>ma',
     function() require('mods.music.picker').open_library() end,
-    { desc = '[M]usic [L]ibrary' }
+    { desc = '[M]usic [A]ll' }
   )
   vim.keymap.set(
     'n',

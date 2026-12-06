@@ -200,6 +200,25 @@ function M.is_liked(track_uri)
   return vim.list_contains(M.get().playlists[LIKED_ID].track_uris, track_uri)
 end
 
+---@async
+---@param track TrackDto
+---@return string|nil
+function M.resolve_cover_url(track)
+  if track.cover_url then return track.cover_url end
+
+  local fetched = web_api.get_track(track.uri)
+  local cover_url = fetched and fetched.cover_url
+  if not cover_url then return nil end
+
+  track.cover_url = cover_url
+  local stored = M.get().tracks[track.uri]
+  if stored then
+    stored.cover_url = cover_url
+    M.save()
+  end
+  return cover_url
+end
+
 ---@param playlist PlaylistDto
 function M.add_playlist(playlist)
   local current = M.get()
@@ -339,6 +358,11 @@ function M.sync(is_forced)
   is_syncing = false
 
   collect_unused_tracks(target)
+  local live_tracks = M.get().tracks
+  for uri, track in pairs(target.tracks) do
+    local live_track = live_tracks[uri]
+    track.cover_url = track.cover_url or (live_track and live_track.cover_url)
+  end
   if is_synced then
     target.synced_on = os.date(SYNC_DATE_FORMAT) --[[@as string]]
   end

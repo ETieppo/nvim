@@ -38,7 +38,7 @@ local QUOTA_NOTIFY_OPTIONS = vim.tbl_extend(
   { id = 'music-quota-exceeded' }
 )
 local PLAYLIST_ITEMS_FIELDS =
-  'items(added_at,is_local,item(uri,name,is_local,artists(name),album(name)))'
+  'items(added_at,is_local,item(uri,name,is_local,artists(name),album(name,images)))'
 local UNAUTHENTICATED_RESPONSE =
   HttpResponseDto.failure(false, 'Spotify is not connected')
 local TrackDto = music_dtos.TrackDto
@@ -227,6 +227,15 @@ function M.search_tracks(query)
     tracks[#tracks + 1] = TrackDto.from_api(track)
   end
   return tracks
+end
+
+---@async
+---@param track_uri string
+---@return TrackDto|nil
+function M.get_track(track_uri)
+  local data =
+    M.request(HttpMethodEnum.get, 'tracks/' .. track_uri:match '[^:]+$')
+  return data and TrackDto.from_api(data)
 end
 
 ---@async

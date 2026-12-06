@@ -1,4 +1,5 @@
 local async = require 'utils.async'
+local covers = require 'mods.music.covers'
 local library = require 'mods.music.library'
 local music_config = require 'mods.music.toolchain'
 local player = require 'mods.music.player'
@@ -90,6 +91,13 @@ local function create_static_finder(entries)
   }
 end
 
+---@param picker table
+---@param row integer
+---@return MusicTrackEntryProps|nil
+local function get_entry_at_row(picker, row)
+  return picker.manager:get_entry(picker:get_index(row))
+end
+
 ---@param previous_uri string|nil
 ---@param current_uri string|nil
 local function repaint_track_rows(previous_uri, current_uri)
@@ -103,11 +111,10 @@ local function repaint_track_rows(previous_uri, current_uri)
   end
 
   for row = 0, vim.api.nvim_buf_line_count(picker.results_bufnr) - 1 do
-    local index = picker:get_index(row)
-    local entry = picker.manager:get_entry(index)
+    local entry = get_entry_at_row(picker, row)
     local track = entry and entry.value and entry.value.track
     if track and (track.uri == previous_uri or track.uri == current_uri) then
-      picker:entry_adder(index, entry, nil, false)
+      picker:entry_adder(picker:get_index(row), entry, nil, false)
       if row == picker:get_selection_row() then picker:set_selection(row) end
     end
   end
@@ -126,6 +133,25 @@ local function get_selected_value(prompt_bufnr)
     require('telescope.actions.state').get_current_picker(prompt_bufnr)
   local entry = picker and picker:get_selection()
   return entry and entry.value
+end
+
+---@param picker table
+---@param entry MusicTrackEntryProps
+---@return table<integer, TrackDto>
+local function collect_cover_tracks(picker, entry)
+  local tracks = { [0] = entry.value.track }
+  local selection_row = picker:get_row(picker.manager:find_entry(entry))
+  local row_count = vim.api.nvim_buf_line_count(picker.results_bufnr)
+  local neighbor_count = music_config.cover_neighbor_count
+  for offset = -neighbor_count, neighbor_count do
+    local row = selection_row + offset
+    local neighbor = offset ~= 0
+      and row >= 0
+      and row < row_count
+      and get_entry_at_row(picker, row)
+    if neighbor then tracks[offset] = neighbor.value.track end
+  end
+  return tracks
 end
 
 ---@param playlist MusicPlaylistProps
@@ -236,6 +262,12 @@ local function open_track_picker(title, entries, options)
   picker = require('telescope.pickers').new({}, {
     prompt_title = title,
     finder = create_static_finder(entries),
+    previewer = require('telescope.previewers').new_buffer_previewer {
+      title = 'Cover',
+      define_preview = function(previewer, entry)
+        covers.preview(previewer, collect_cover_tracks(picker, entry))
+      end,
+    },
     sorter = options.sorter
       or require('telescope.config').values.generic_sorter {},
     attach_mappings = function(prompt_bufnr, map)
@@ -316,6 +348,13 @@ end
 function M.open_library()
   library.sync_if_outdated()
   pick_playlist('Music Library', library.list_playlists(), open_playlist_tracks)
+end
+
+function M.open_liked()
+  library.sync_if_outdated()
+  open_playlist_tracks(
+    library.find_playlist(music_config.liked_playlist_id) --[[@as MusicPlaylistProps]]
+  )
 end
 
 function M.open_search()
