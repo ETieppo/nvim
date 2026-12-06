@@ -6,8 +6,8 @@ plugins.record {
   opts = {
     mods = {
       heading = {
-        typeface = { font = 'Iceland:regular' },
-        graphics = { font = 'Iceland:regular' },
+        typeface = { font = 'Iceland Nerd Font:regular' },
+        graphics = { font = 'Iceland Nerd Font:regular' },
       },
     },
   },
