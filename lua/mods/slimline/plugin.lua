@@ -100,6 +100,13 @@ plugins.record {
       hidden_lsp_names[lang_name] = false
     end
 
+    local slimline_highlights = require 'slimline.highlights'
+    local render_component = slimline_highlights.hl_component
+    slimline_highlights.hl_component = function(content, ...)
+      if content.secondary == '' then content.secondary = nil end
+      return render_component(content, ...)
+    end
+
     require('slimline').setup {
       configs = {
         filetype_lsp = { map_lsps = hidden_lsp_names },

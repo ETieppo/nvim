@@ -42,7 +42,7 @@ plugins.record {
             renamed = sign_chars.unstaged,
             untracked = sign_chars.unstaged,
             ignored = sign_chars.unstaged,
-            unstaged = sign_chars.unstaged,
+            unstaged = '',
             conflict = sign_chars.unstaged,
             staged = sign_chars.staged,
           },
