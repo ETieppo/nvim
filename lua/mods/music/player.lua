@@ -53,6 +53,7 @@ local function build_playback_body(playlist_id, track_uri)
       start_index,
       start_index + music_config.context_uris_limit - 1
     ),
+    offset = { uri = liked_uris[start_index] },
   }
 end
 
