@@ -36,6 +36,7 @@ local nvim_deps = {
     install_command = HOMEBREW_INSTALL_COMMAND,
   },
   { cmd = 'git' },
+  { cmd = 'gh', os = { unix = 'github-cli', macos = 'gh' } },
   { cmd = 'rg', install_command = 'ripgrep' },
   { cmd = 'fd' },
   {

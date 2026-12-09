@@ -134,6 +134,7 @@ function M.load(p)
   set(0, 'GitSignsStagedAdd', { fg = p.hintFg })
   set(0, 'GitSignsStagedChange', { fg = p.infoFg })
   set(0, 'GitSignsStagedDelete', { fg = p.errorFg })
+  set(0, 'GitSignsCurrentLineBlame', { fg = p.fgDim })
 
   set(0, '@namespace', { fg = p.fg })
   set(0, '@constructor', { fg = p.types })

@@ -5,6 +5,7 @@ math.randomseed(os.time())
 
 plugins.record {
   'folke/snacks.nvim',
+  lazy = false,
   opts = {
     animate = { enabled = true },
     bigfile = { enabled = true },
