@@ -1,6 +1,7 @@
 local helpers = require 'utils.helpers'
 local os_mod = require 'deps.sys'
 local deps_mod = require 'deps.deps_mod'
+local dap_helpers = require 'core.dap.helpers'
 
 ---@class DapAdapterProps
 ---@field name string
@@ -30,11 +31,6 @@ local deps_mod = require 'deps.deps_mod'
 ---@field adapter string
 ---@field filetypes string[]
 
----@return string
-local function ask_executable()
-  return vim.fn.input('Executable: ', vim.fn.getcwd() .. '/', 'file')
-end
-
 ---@class DapModProps
 local M = {}
 
@@ -51,7 +47,7 @@ local recorded_adapters = {
     cmd = 'lldb-dap',
     configuration_defaults = {
       name = 'Debug (lldb)',
-      program = ask_executable,
+      program = dap_helpers.ask_executable,
       args = {},
       stopOnEntry = false,
     },
@@ -182,12 +178,6 @@ end
 ---@param lang_name string
 ---@return DepProps[]
 function M.get_deps(lang_name) return recorded_deps[lang_name] or {} end
-
----@param find_program fun(): string|table|nil
----@return fun(): string|table
-function M.create_program_with_prompt_fallback(find_program)
-  return function() return find_program() or ask_executable() end
-end
 
 function M.setup_dap()
   local dap = require 'dap'

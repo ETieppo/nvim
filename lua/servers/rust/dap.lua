@@ -1,4 +1,5 @@
 local dap = require 'core.dap.registry'
+local dap_helpers = require 'core.dap.helpers'
 local os_mod = require 'deps.sys'
 local storage = require 'utils.storage'
 
@@ -20,15 +21,8 @@ local function build_cargo_debug_program()
     return nil
   end
 
-  local build = vim.system({ cargo, 'build' }, { text = true }):wait()
-  if build.code ~= 0 then
-    vim.notify(
-      'cargo build failed:\n' .. (build.stderr or ''),
-      vim.log.levels.ERROR,
-      { title = 'DAP' }
-    )
-    return require('dap').ABORT
-  end
+  local build = dap_helpers.run_debug_build { cargo, 'build' }
+  if build == require('dap').ABORT then return build end
 
   local metadata = os_mod.read_program_stdout {
     cargo,
@@ -76,7 +70,7 @@ dap.record_dap {
   configurations = {
     {
       name = 'Debug (cargo)',
-      program = dap.create_program_with_prompt_fallback(
+      program = dap_helpers.create_program_with_prompt_fallback(
         build_cargo_debug_program
       ),
       initCommands = build_rust_pretty_printer_commands,

@@ -1,6 +1,7 @@
 ---@module 'dap'
 
 local dap = require 'core.dap.registry'
+local dap_helpers = require 'core.dap.helpers'
 local os_mod = require 'deps.sys'
 
 ---@return string[]
@@ -23,17 +24,7 @@ end
 
 ---@return string|table|nil
 local function select_main_package()
-  local main_package_dirs = find_main_package_dirs()
-  if #main_package_dirs == 0 then return nil end
-
-  local selected_dir = require('dap.ui').pick_if_many(
-    main_package_dirs,
-    'Main package: ',
-    ---@param dir string
-    ---@return string
-    function(dir) return vim.fn.fnamemodify(dir, ':~:.') end
-  )
-  return selected_dir or require('dap').ABORT
+  return dap_helpers.select_path(find_main_package_dirs(), 'Main package: ')
 end
 
 dap.record_dap {
@@ -57,7 +48,9 @@ dap.record_dap {
   configurations = {
     {
       name = 'Debug package',
-      program = dap.create_program_with_prompt_fallback(select_main_package),
+      program = dap_helpers.create_program_with_prompt_fallback(
+        select_main_package
+      ),
     },
     { name = 'Debug test', mode = 'test', program = '${fileDirname}' },
   },
