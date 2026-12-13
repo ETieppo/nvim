@@ -11,6 +11,7 @@ local CREDENTIALS_PATH =
   vim.fs.joinpath(music_config.state_directory, 'credentials.json')
 local CLIENT_ID_PROMPT = 'Spotify app client ID: '
 local SOLOIST_API_KEY_PROMPT = 'Soloist API key: '
+local LASTFM_API_KEY_PROMPT = 'Last.fm API key: '
 ---@type MusicCredentialsProps|nil
 local cached_credentials = nil
 
@@ -50,9 +51,26 @@ function M.resolve()
   cached_credentials =
     { client_id = client_id, soloist_api_key = soloist_api_key }
   if not is_complete then
-    storage.write_json(CREDENTIALS_PATH, cached_credentials, true)
+    storage.write_json(
+      CREDENTIALS_PATH,
+      vim.tbl_extend('force', stored, cached_credentials),
+      true
+    )
   end
   return cached_credentials
+end
+
+---@async
+---@return string|nil
+function M.resolve_lastfm_api_key()
+  local stored = storage.read_json(CREDENTIALS_PATH) or {}
+  if is_filled(stored.lastfm_api_key) then return stored.lastfm_api_key end
+
+  local api_key = ask(LASTFM_API_KEY_PROMPT)
+  if not api_key then return nil end
+  stored.lastfm_api_key = api_key
+  storage.write_json(CREDENTIALS_PATH, stored, true)
+  return api_key
 end
 
 ---@async

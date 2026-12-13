@@ -11,6 +11,7 @@ local web_api = require 'mods.music.web_api'
 ---@field user_id string|nil
 ---@field synced_on string|nil
 ---@field liked_signature string|nil
+---@field discover_weekly_week string|nil
 ---@field playlist_ids string[]
 ---@field playlists table<string, MusicPlaylistProps>
 ---@field tracks table<string, TrackDto>
@@ -27,7 +28,9 @@ local SPOTIFY_PLAYER_PLAYLISTS_PATH = vim.fs.joinpath(
   'Playlists_cache.json'
 )
 local LIKED_ID = music_config.liked_playlist_id
+local DISCOVER_WEEKLY_ID = music_config.discover_weekly_playlist_id
 local SYNC_DATE_FORMAT = '%Y-%m-%d'
+local DISCOVER_WEEKLY_WEEK_FORMAT = '%G-W%V'
 local NOTIFY_OPTIONS = music_config.notify_options
 local TrackDto = music_dtos.TrackDto
 local PlaylistDto = music_dtos.PlaylistDto
@@ -37,7 +40,7 @@ local is_syncing = false
 
 ---@param tracks TrackDto[]
 ---@return string[]
-local function collect_uris(tracks)
+function M.collect_uris(tracks)
   local uris = {}
   for index, track in ipairs(tracks) do
     uris[index] = track.uri
@@ -65,7 +68,16 @@ local function create_liked_playlist(tracks)
   return create_playlist({
     id = LIKED_ID,
     name = music_config.liked_playlist_name,
-  }, collect_uris(tracks), nil)
+  }, M.collect_uris(tracks), nil)
+end
+
+---@param track_uris string[]
+---@return MusicPlaylistProps
+local function create_discover_weekly_playlist(track_uris)
+  return create_playlist({
+    id = DISCOVER_WEEKLY_ID,
+    name = music_config.discover_weekly_playlist_name,
+  }, track_uris, nil)
 end
 
 ---@return MusicLibraryProps
@@ -74,6 +86,7 @@ local function create_empty_library()
     user_id = nil,
     synced_on = nil,
     liked_signature = nil,
+    discover_weekly_week = nil,
     playlist_ids = {},
     playlists = { [LIKED_ID] = create_liked_playlist {} },
     tracks = {},
@@ -150,7 +163,11 @@ function M.find_playlist(playlist_id) return M.get().playlists[playlist_id] end
 ---@return MusicPlaylistProps[]
 function M.list_playlists()
   local current = M.get()
-  local playlists = { current.playlists[LIKED_ID] }
+  local playlists = {
+    current.playlists[LIKED_ID],
+    current.playlists[DISCOVER_WEEKLY_ID]
+      or create_discover_weekly_playlist {},
+  }
   for _, playlist_id in ipairs(current.playlist_ids) do
     playlists[#playlists + 1] = current.playlists[playlist_id]
   end
@@ -217,6 +234,28 @@ function M.resolve_cover_url(track)
     M.save()
   end
   return cover_url
+end
+
+---@param tracks TrackDto[]
+function M.store_discover_weekly(tracks)
+  local current = M.get()
+  current.discover_weekly_week =
+    os.date(DISCOVER_WEEKLY_WEEK_FORMAT) --[[@as string]]
+  local stored = current.playlists[DISCOVER_WEEKLY_ID]
+  local stored_uris = stored and stored.track_uris or {}
+  register_tracks(current, tracks)
+  for _, track in ipairs(tracks) do
+    if not vim.list_contains(stored_uris, track.uri) then
+      current.playlists[DISCOVER_WEEKLY_ID] =
+        create_discover_weekly_playlist(M.collect_uris(tracks))
+      return
+    end
+  end
+end
+
+---@return boolean
+function M.is_discover_weekly_outdated()
+  return M.get().discover_weekly_week ~= os.date(DISCOVER_WEEKLY_WEEK_FORMAT)
 end
 
 ---@param playlist PlaylistDto
@@ -313,7 +352,7 @@ local function sync_playlist(target, playlist)
 
   register_tracks(target, tracks)
   target.playlists[playlist.id] =
-    create_playlist(playlist, collect_uris(tracks), playlist.snapshot_id)
+    create_playlist(playlist, M.collect_uris(tracks), playlist.snapshot_id)
   return true
 end
 
@@ -326,7 +365,10 @@ local function sync_playlists(target)
 
   local previous_playlists = target.playlists
   local is_reachable = true
-  target.playlists = { [LIKED_ID] = previous_playlists[LIKED_ID] }
+  target.playlists = {
+    [LIKED_ID] = previous_playlists[LIKED_ID],
+    [DISCOVER_WEEKLY_ID] = previous_playlists[DISCOVER_WEEKLY_ID],
+  }
   target.playlist_ids = {}
   for _, playlist in ipairs(playlists) do
     target.playlists[playlist.id] = previous_playlists[playlist.id]

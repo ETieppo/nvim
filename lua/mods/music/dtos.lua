@@ -21,6 +21,8 @@ local music_config = require 'mods.music.toolchain'
 local M = {}
 local TRACK_URI_PREFIX = 'spotify:track:'
 local ARTIST_SEPARATOR = ', '
+local SOLOIST_TRACK_ENTITY_TYPE = 'track'
+local SOLOIST_COVER_SIZE = 'default'
 
 M.TrackDto = {}
 M.PlaylistDto = {}
@@ -81,11 +83,60 @@ function M.TrackDto.from_playlist_item(playlist_item)
   return M.TrackDto.from_api(playlist_item.item or playlist_item.track)
 end
 
+---@param track TrackDto
+---@return string[]
+function M.TrackDto.split_artists(track)
+  return vim.split(
+    track.artists,
+    ARTIST_SEPARATOR,
+    { plain = true, trimempty = true }
+  )
+end
+
 ---@param uri string
 ---@param record table
 ---@return TrackDto
 function M.TrackDto.from_spotify_player_cache(uri, record)
   return create_track(uri, record)
+end
+
+---@param item table|nil
+---@return TrackDto|nil
+function M.TrackDto.from_soloist_item(item)
+  if not item or item.entity_type ~= SOLOIST_TRACK_ENTITY_TYPE then
+    return nil
+  end
+
+  local artists = {}
+  for index, creator in
+    ipairs(vim.tbl_get(item, 'decorations', 'creators') or {})
+  do
+    artists[index] = {
+      name = vim.tbl_get(creator, 'entity', 'decorations', 'identity', 'name')
+        or '',
+    }
+  end
+  local cover_url = nil
+  for _, cover in
+    ipairs(vim.tbl_get(item, 'decorations', 'visual_identity', 'cover') or {})
+  do
+    if cover.size == SOLOIST_COVER_SIZE then cover_url = cover.url end
+  end
+  return {
+    uri = item.uri,
+    name = vim.tbl_get(item, 'decorations', 'identity', 'name') or '',
+    artists = join_artist_names(artists),
+    album = vim.tbl_get(
+      item,
+      'decorations',
+      'parent',
+      'entity',
+      'decorations',
+      'identity',
+      'name'
+    ) or '',
+    cover_url = cover_url,
+  }
 end
 
 ---@param playlist table

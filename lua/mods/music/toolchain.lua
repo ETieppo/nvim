@@ -13,6 +13,8 @@
 ---@field liked_playlist_id string
 ---@field liked_playlist_name string
 ---@field trash_playlist_name string
+---@field discover_weekly_playlist_id string
+---@field discover_weekly_playlist_name string
 ---@field page_limit integer
 ---@field search_limit integer
 ---@field context_uris_limit integer
@@ -26,8 +28,14 @@
 ---@field rate_limit_max_wait_seconds integer
 ---@field soloist_startup_timeout_ms integer
 ---@field soloist_poll_interval_ms integer
+---@field soloist_response_timeout_ms integer
+---@field queue_limit integer
 ---@field device_lookup_delay_ms integer
 ---@field login_timeout_ms integer
+---@field lastfm_request_interval_ms integer
+---@field genre_tags_per_artist integer
+---@field genre_min_tag_count integer
+---@field genre_save_interval integer
 ---@field notify_options ToastNotifyOptsProps
 
 local home_directory = vim.uv.os_homedir() or ''
@@ -60,6 +68,8 @@ return {
   liked_playlist_id = 'liked',
   liked_playlist_name = 'Liked Songs',
   trash_playlist_name = 'Trash',
+  discover_weekly_playlist_id = '37i9dQZEVXcCqyksQ5UwvM',
+  discover_weekly_playlist_name = 'Discover Weekly',
   page_limit = 50,
   search_limit = 10,
   context_uris_limit = 50,
@@ -73,7 +83,13 @@ return {
   rate_limit_max_wait_seconds = 30,
   soloist_startup_timeout_ms = 10000,
   soloist_poll_interval_ms = 100,
+  soloist_response_timeout_ms = 5000,
+  queue_limit = 50,
   device_lookup_delay_ms = 1000,
   login_timeout_ms = 300000,
+  lastfm_request_interval_ms = 250,
+  genre_tags_per_artist = 3,
+  genre_min_tag_count = 50,
+  genre_save_interval = 50,
   notify_options = { title = 'Music' },
 }

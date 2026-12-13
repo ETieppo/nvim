@@ -33,6 +33,22 @@ if profile.is_max_profile() then
   )
   vim.keymap.set(
     'n',
+    '<leader>mqd',
+    function()
+      require('utils.async').run(
+        require('mods.music.player').play_discover_weekly
+      )
+    end,
+    { desc = '[M]usic [Q]ueue [D]iscover' }
+  )
+  vim.keymap.set(
+    'n',
+    '<leader>mqt',
+    function() require('mods.music.picker').open_genre_queue() end,
+    { desc = '[M]usic [Q]ueue [T]ype' }
+  )
+  vim.keymap.set(
+    'n',
     '<leader>ms',
     function() require('mods.music.picker').open_search() end,
     { desc = '[M]usic [S]earch' }

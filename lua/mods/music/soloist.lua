@@ -11,6 +11,8 @@ local websocket = require 'utils.websocket'
 ---@field has_auth_state boolean
 ---@field has_warned_pairing boolean
 ---@field playing_uri string|nil
+---@field playing_item table|nil
+---@field context_uri string|nil
 ---@field status SoloistPlaybackStatusEnum|nil
 ---@field is_shuffling boolean
 
@@ -23,7 +25,12 @@ local websocket = require 'utils.websocket'
 
 ---@alias SoloistTrackListenerProps fun(previous_uri: string|nil, current_uri: string|nil)
 
+---@class SoloistEventWaiterProps
+---@field accepts fun(event: table): boolean
+---@field resolve fun(event: table|nil)
+
 local M = {}
+local SoloistCommandEnum = music_enums.SoloistCommandEnum
 local SoloistEventEnum = music_enums.SoloistEventEnum
 local SoloistPlaybackStatusEnum = music_enums.SoloistPlaybackStatusEnum
 local DATA_DIRECTORY = music_config.soloist_data_directory
@@ -45,6 +52,8 @@ local state = {
   has_auth_state = false,
   has_warned_pairing = false,
   playing_uri = nil,
+  playing_item = nil,
+  context_uri = nil,
   status = nil,
   is_shuffling = false,
 }
@@ -52,6 +61,8 @@ local state = {
 local track_listeners = {}
 ---@type fun()|nil
 local resolve_auth_state = nil
+---@type table<SoloistEventEnum, SoloistEventWaiterProps>
+local event_waiters = {}
 
 ---@return SoloistEndpointProps|nil
 local function read_endpoint()
@@ -104,7 +115,13 @@ end
 
 ---@param event table
 local function apply_track_change(event)
+  state.playing_item = event.item
   set_playing_uri(read_item_uri(event.item))
+end
+
+---@param event table
+local function apply_context_change(event)
+  state.context_uri = event.context and event.context.uri
 end
 
 ---@param event table
@@ -124,6 +141,7 @@ end
 local function apply_playback_state(event)
   apply_playback_change(event)
   apply_options_change(event)
+  apply_context_change(event)
   apply_track_change(event)
 end
 
@@ -134,8 +152,18 @@ local EVENT_HANDLERS = {
   [SoloistEventEnum.track_changed] = apply_track_change,
   [SoloistEventEnum.playback_changed] = apply_playback_change,
   [SoloistEventEnum.options_changed] = apply_options_change,
+  [SoloistEventEnum.context_changed] = apply_context_change,
   [SoloistEventEnum.error] = notify_error,
 }
+
+---@param event_type SoloistEventEnum
+---@param event table|nil
+local function settle_event_waiter(event_type, event)
+  local waiter = event_waiters[event_type]
+  if not waiter or (event and not waiter.accepts(event)) then return end
+  event_waiters[event_type] = nil
+  waiter.resolve(event)
+end
 
 ---@param text string
 local function handle_message(text)
@@ -143,6 +171,7 @@ local function handle_message(text)
   if not event then return end
   local handler = EVENT_HANDLERS[event.type]
   if handler then handler(event) end
+  settle_event_waiter(event.type, event)
 end
 
 ---@param reason string
@@ -151,7 +180,12 @@ local function handle_close(reason)
   state.is_logged_in = false
   state.has_auth_state = false
   state.status = nil
+  state.playing_item = nil
+  state.context_uri = nil
   set_playing_uri(nil)
+  for event_type in pairs(event_waiters) do
+    settle_event_waiter(event_type, nil)
+  end
   if resolve_auth_state then resolve_auth_state() end
   vim.notify.debug('Soloist disconnected: ' .. reason, NOTIFY_OPTIONS)
 end
@@ -321,18 +355,76 @@ end
 ---@async
 function M.connect_if_running() ensure_connection(false) end
 
----@async
 ---@param command SoloistCommandEnum
 ---@param fields? table
 ---@return boolean
-function M.send(command, fields)
-  if not M.ensure_ready() then return false end
+local function write_command(command, fields)
   local message = vim.tbl_extend(
     'force',
     { type = COMMAND_MESSAGE_TYPE, command = command },
     fields or {}
   )
   return websocket.send_text(state.connection, vim.json.encode(message))
+end
+
+---@async
+---@param command SoloistCommandEnum
+---@param fields table
+---@param event_type SoloistEventEnum
+---@param accepts fun(event: table): boolean
+---@return table|nil
+local function request(command, fields, event_type, accepts)
+  if not M.ensure_ready() then return nil end
+  return async.await(function(resolve)
+    event_waiters[event_type] = { accepts = accepts, resolve = resolve }
+    vim.defer_fn(function()
+      local waiter = event_waiters[event_type]
+      if waiter and waiter.resolve == resolve then
+        settle_event_waiter(event_type, nil)
+      end
+    end, music_config.soloist_response_timeout_ms)
+    if not write_command(command, fields) then
+      settle_event_waiter(event_type, nil)
+    end
+  end)
+end
+
+---@async
+---@param command SoloistCommandEnum
+---@param fields? table
+---@return boolean
+function M.send(command, fields)
+  if not M.ensure_ready() then return false end
+  return write_command(command, fields)
+end
+
+---@async
+---@param context_uri string
+---@return boolean
+function M.play_context(context_uri)
+  local previous_uri = state.playing_uri
+  local event = request(
+    SoloistCommandEnum.play,
+    { uri = context_uri },
+    SoloistEventEnum.queue_changed,
+    function()
+      return state.context_uri == context_uri
+        and state.playing_uri ~= previous_uri
+    end
+  )
+  return event ~= nil
+end
+
+---@async
+---@param limit integer
+---@return table|nil
+function M.get_queue(limit)
+  return request(
+    SoloistCommandEnum.get_queue,
+    { limit = limit },
+    SoloistEventEnum.queue_changed,
+    function() return true end
+  )
 end
 
 ---@param listener SoloistTrackListenerProps
@@ -342,6 +434,12 @@ end
 
 ---@return string|nil
 function M.get_playing_uri() return state.playing_uri end
+
+---@return table|nil
+function M.get_playing_item() return state.playing_item end
+
+---@return string|nil
+function M.get_context_uri() return state.context_uri end
 
 ---@return boolean
 function M.is_playing()

@@ -1,5 +1,6 @@
 local async = require 'utils.async'
 local covers = require 'mods.music.covers'
+local genres = require 'mods.music.genres'
 local library = require 'mods.music.library'
 local music_config = require 'mods.music.toolchain'
 local player = require 'mods.music.player'
@@ -77,7 +78,7 @@ local function create_track_entry(track, playlist_id, detail)
       separator_start = has_artists and #track.name or nil,
       detail = detail,
     },
-    ordinal = detail and label .. ' ' .. detail or label,
+    ordinal = vim.fn.tolower(detail and label .. ' ' .. detail or label),
     display = display_track,
   }
 end
@@ -158,14 +159,22 @@ end
 ---@return string
 local function format_playlist(playlist) return playlist.name end
 
+---@param name string
+---@param count integer
+---@return string display
+---@return table highlights
+local function display_counted(name, count)
+  local count_text = tostring(count)
+  local count_start = #name + #DETAIL_SEPARATOR
+  return name .. DETAIL_SEPARATOR .. count_text,
+    { { { count_start, count_start + #count_text }, DETAIL_HIGHLIGHT } }
+end
+
 ---@param playlist MusicPlaylistProps
 ---@return string display
 ---@return table highlights
 local function display_playlist(playlist)
-  local count = tostring(#playlist.track_uris)
-  local count_start = #playlist.name + #DETAIL_SEPARATOR
-  return playlist.name .. DETAIL_SEPARATOR .. count,
-    { { { count_start, count_start + #count }, DETAIL_HIGHLIGHT } }
+  return display_counted(playlist.name, #playlist.track_uris)
 end
 
 ---@param title string
@@ -251,6 +260,29 @@ local function attach_track_actions(prompt_bufnr, map)
   map('n', 'p', add_selection_to_playlist, { desc = 'Add track to playlist' })
 end
 
+---@param picker table
+---@return string
+local function read_prompt(picker)
+  local line = vim.api.nvim_buf_get_lines(picker.prompt_bufnr, 0, 1, false)[1]
+    or ''
+  return vim.trim(line:sub(#picker.prompt_prefix + 1))
+end
+
+---@param picker table
+local function select_playing_track(picker)
+  local playing_uri = soloist.get_playing_uri()
+  if not playing_uri or read_prompt(picker) ~= '' then return end
+
+  local index = 0
+  for entry in picker.manager:iter() do
+    index = index + 1
+    if entry.value.track.uri == playing_uri then
+      picker:set_selection(picker:get_row(index))
+      return
+    end
+  end
+end
+
 ---@param title string
 ---@param entries MusicTrackEntryProps[]
 ---@param options MusicTrackPickerOptionsProps
@@ -262,6 +294,8 @@ local function open_track_picker(title, entries, options)
   picker = require('telescope.pickers').new({}, {
     prompt_title = title,
     finder = create_static_finder(entries),
+    on_complete = { select_playing_track },
+    on_input_filter_cb = telescope_picker.fold_prompt_case,
     previewer = require('telescope.previewers').new_buffer_previewer {
       title = 'Cover',
       define_preview = function(previewer, entry)
@@ -290,14 +324,6 @@ local function open_playlist_tracks(playlist)
     entries[index] = create_track_entry(track, playlist.id, nil)
   end
   open_track_picker(playlist.name, entries, {})
-end
-
----@param picker table
----@return string
-local function read_prompt(picker)
-  local line = vim.api.nvim_buf_get_lines(picker.prompt_bufnr, 0, 1, false)[1]
-    or ''
-  return vim.trim(line:sub(#picker.prompt_prefix + 1))
 end
 
 ---@param prompt_bufnr integer
@@ -347,7 +373,15 @@ end
 
 function M.open_library()
   library.sync_if_outdated()
-  pick_playlist('Music Library', library.list_playlists(), open_playlist_tracks)
+  pick_playlist('Music Library', library.list_playlists(), function(playlist)
+    if playlist.id ~= music_config.discover_weekly_playlist_id then
+      open_playlist_tracks(playlist)
+    elseif player.load_discover_weekly() then
+      open_playlist_tracks(
+        library.find_playlist(playlist.id) --[[@as MusicPlaylistProps]]
+      )
+    end
+  end)
 end
 
 function M.open_liked()
@@ -385,6 +419,29 @@ function M.open_search()
     )
   end
   open_track_picker('Search Music', entries, {})
+end
+
+function M.open_genre_queue()
+  async.run(function()
+    local liked_tracks = library.list_tracks(music_config.liked_playlist_id)
+    local genre_counts = genres.count_genres(liked_tracks)
+    if not genre_counts then return end
+
+    local genre = telescope_picker.find {
+      prompt = 'Queue genre',
+      items = genre_counts,
+      should_keep_order = true,
+      format = function(genre_count) return genre_count.name end,
+      display = function(genre_count)
+        return display_counted(genre_count.name, genre_count.track_count)
+      end,
+    }
+    if not genre then return end
+    player.play_queue(
+      genres.filter_by_genre(liked_tracks, genre.name),
+      genre.name
+    )
+  end)
 end
 
 function M.open_catalog()

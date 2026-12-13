@@ -9,6 +9,7 @@ M.SoloistCommandEnum = {
   seek = 'seek',
   set_shuffle = 'set_shuffle',
   add_to_queue = 'add_to_queue',
+  get_queue = 'get_queue',
   activate = 'activate',
 }
 
@@ -19,6 +20,8 @@ M.SoloistEventEnum = {
   track_changed = 'track_changed',
   playback_changed = 'playback_changed',
   options_changed = 'options_changed',
+  context_changed = 'context_changed',
+  queue_changed = 'queue_changed',
   error = 'error',
 }
 
@@ -28,6 +31,11 @@ M.SoloistPlaybackStatusEnum = {
   playing = 'playing',
   paused = 'paused',
   buffering = 'buffering',
+}
+
+---@enum SoloistQueueSourceEnum
+M.SoloistQueueSourceEnum = {
+  context = 'context',
 }
 
 return M

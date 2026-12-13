@@ -4,11 +4,16 @@ local music_config = require 'mods.music.toolchain'
 local soloist = require 'mods.music.soloist'
 local web_api = require 'mods.music.web_api'
 local HttpResponseDto = require('utils.dtos').HttpResponseDto
+local TrackDto = require('mods.music.dtos').TrackDto
 local SoloistCommandEnum = require('mods.music.enums').SoloistCommandEnum
+local SoloistQueueSourceEnum =
+  require('mods.music.enums').SoloistQueueSourceEnum
 
 local M = {}
 local LIKED_ID = music_config.liked_playlist_id
 local PLAYLIST_URI_PREFIX = 'spotify:playlist:'
+local DISCOVER_WEEKLY_ID = music_config.discover_weekly_playlist_id
+local DISCOVER_WEEKLY_URI = PLAYLIST_URI_PREFIX .. DISCOVER_WEEKLY_ID
 local NOT_FOUND_STATUS = 404
 local NOTIFY_OPTIONS = music_config.notify_options
 ---@type string|nil
@@ -73,10 +78,53 @@ local function start_playback_on_device(body)
 end
 
 ---@async
+---@return boolean
+local function store_discover_weekly_queue()
+  local queue = soloist.get_queue(music_config.queue_limit)
+  if not queue then
+    vim.notify.error('Could not read the Discover Weekly queue', NOTIFY_OPTIONS)
+    return false
+  end
+
+  local tracks = {}
+  local playing_track = TrackDto.from_soloist_item(soloist.get_playing_item())
+  if playing_track then tracks[1] = playing_track end
+  for _, entry in ipairs(queue.upcoming or {}) do
+    local track = entry.source == SoloistQueueSourceEnum.context
+      and TrackDto.from_soloist_item(entry.item)
+    if track then tracks[#tracks + 1] = track end
+  end
+  library.store_discover_weekly(tracks)
+  library.save()
+  return true
+end
+
+---@async
+---@return boolean
+function M.play_discover_weekly()
+  if not soloist.play_context(DISCOVER_WEEKLY_URI) then
+    vim.notify.error('Could not play Discover Weekly', NOTIFY_OPTIONS)
+    return false
+  end
+  return store_discover_weekly_queue()
+end
+
+---@async
 ---@param playlist_id string
 ---@param track TrackDto
 function M.play_in_playlist(playlist_id, track)
   if not soloist.ensure_ready() then return end
+  if
+    playlist_id == DISCOVER_WEEKLY_ID and library.is_discover_weekly_outdated()
+  then
+    if M.play_discover_weekly() then
+      vim.notify.info(
+        'Discover Weekly changed, reopen it to see this week',
+        NOTIFY_OPTIONS
+      )
+    end
+    return
+  end
 
   local response =
     start_playback_on_device(build_playback_body(playlist_id, track.uri))
@@ -86,9 +134,46 @@ function M.play_in_playlist(playlist_id, track)
 end
 
 ---@async
+---@param tracks TrackDto[]
+---@param title string
+function M.play_queue(tracks, title)
+  if not soloist.ensure_ready() then return end
+
+  local uris = library.collect_uris(tracks)
+  for index = #uris, 2, -1 do
+    local swap_index = math.random(index)
+    uris[index], uris[swap_index] = uris[swap_index], uris[index]
+  end
+  uris = vim.list_slice(uris, 1, music_config.context_uris_limit)
+
+  local response = start_playback_on_device { uris = uris }
+  if not response or not HttpResponseDto.is_success(response) then
+    vim.notify.error('Could not queue ' .. title, NOTIFY_OPTIONS)
+    return
+  end
+  vim.notify.success(
+    ('Queued %d %s tracks'):format(#uris, title),
+    NOTIFY_OPTIONS
+  )
+end
+
+---@async
 ---@param track TrackDto
 function M.play_track(track)
   soloist.send(SoloistCommandEnum.play, { uri = track.uri })
+end
+
+---@async
+---@return boolean
+function M.load_discover_weekly()
+  if
+    soloist.ensure_ready()
+    and soloist.get_context_uri() == DISCOVER_WEEKLY_URI
+  then
+    store_discover_weekly_queue()
+  end
+  if #library.list_tracks(DISCOVER_WEEKLY_ID) > 0 then return true end
+  return M.play_discover_weekly()
 end
 
 ---@async

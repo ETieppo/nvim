@@ -16,6 +16,7 @@ plugins.record {
       { 'gr', group = 'LSP Actions', mode = { 'n' } },
       { '<leader>m', group = '[M]usic' },
       { '<leader>mt', group = '[M]usic [T]oggle' },
+      { '<leader>mq', group = '[M]usic [Q]ueue' },
     },
   },
 }
