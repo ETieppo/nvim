@@ -18,6 +18,7 @@ local files = require 'core.files.helpers'
 ---@field grep fun(self: Picker, source?: Picker.Source|string): string|nil
 ---@field readonly fun(self: Picker, target: Picker.Source|string): string|nil
 ---@field on_prompt_close fun(prompt_bufnr: integer, callback: fun())
+---@field fold_prompt_case fun(prompt: string): { prompt: string }
 local M = {}
 
 ---@param fn async fun(argument: any): any
@@ -40,6 +41,12 @@ function M.on_prompt_close(prompt_bufnr, callback)
   })
 end
 
+---@param prompt string
+---@return { prompt: string }
+function M.fold_prompt_case(prompt)
+  return { prompt = vim.fn.tolower(prompt) }
+end
+
 ---@param source Picker.Source
 ---@return any[]
 local function prepare_items(source)
@@ -55,7 +62,7 @@ local function create_entry(source, item)
   local label = (source.format or tostring)(item)
   local display = source.display and function() return source.display(item) end
     or label
-  return { value = item, display = display, ordinal = label }
+  return { value = item, display = display, ordinal = vim.fn.tolower(label) }
 end
 
 ---@async
@@ -81,6 +88,7 @@ local function pick_item(source)
         entry_maker = function(item) return create_entry(source, item) end,
       },
       sorter = require('telescope.config').values.generic_sorter {},
+      on_input_filter_cb = M.fold_prompt_case,
       attach_mappings = function(prompt_bufnr)
         M.on_prompt_close(prompt_bufnr, resolve)
         actions.select_default:replace(function()
