@@ -23,13 +23,13 @@ local device_id = nil
 ---@return string|nil
 local function resolve_device_id()
   if device_id then return device_id end
-
   device_id = web_api.find_device_id(music_config.device_name)
-  if device_id then return device_id end
 
+  if device_id then return device_id end
   soloist.send(SoloistCommandEnum.activate)
   async.sleep(music_config.device_lookup_delay_ms)
   device_id = web_api.find_device_id(music_config.device_name)
+
   return device_id
 end
 
@@ -46,12 +46,14 @@ local function build_playback_body(playlist_id, track_uri)
 
   local liked_uris = library.find_playlist(LIKED_ID).track_uris
   local start_index = 1
+
   for index, uri in ipairs(liked_uris) do
     if uri == track_uri then
       start_index = index
       break
     end
   end
+
   return {
     uris = vim.list_slice(
       liked_uris,
@@ -81,6 +83,7 @@ end
 ---@return boolean
 local function store_discover_weekly_queue()
   local queue = soloist.get_queue(music_config.queue_limit)
+
   if not queue then
     vim.notify.error('Could not read the Discover Weekly queue', NOTIFY_OPTIONS)
     return false
@@ -89,11 +92,13 @@ local function store_discover_weekly_queue()
   local tracks = {}
   local playing_track = TrackDto.from_soloist_item(soloist.get_playing_item())
   if playing_track then tracks[1] = playing_track end
+
   for _, entry in ipairs(queue.upcoming or {}) do
     local track = entry.source == SoloistQueueSourceEnum.context
       and TrackDto.from_soloist_item(entry.item)
     if track then tracks[#tracks + 1] = track end
   end
+
   library.store_discover_weekly(tracks)
   library.save()
   return true
@@ -138,19 +143,21 @@ end
 ---@param title string
 function M.play_queue(tracks, title)
   if not soloist.ensure_ready() then return end
-
   local uris = library.collect_uris(tracks)
+
   for index = #uris, 2, -1 do
     local swap_index = math.random(index)
     uris[index], uris[swap_index] = uris[swap_index], uris[index]
   end
-  uris = vim.list_slice(uris, 1, music_config.context_uris_limit)
 
+  uris = vim.list_slice(uris, 1, music_config.context_uris_limit)
   local response = start_playback_on_device { uris = uris }
+
   if not response or not HttpResponseDto.is_success(response) then
     vim.notify.error('Could not queue ' .. title, NOTIFY_OPTIONS)
     return
   end
+
   vim.notify.success(
     ('Queued %d %s tracks'):format(#uris, title),
     NOTIFY_OPTIONS
@@ -191,6 +198,7 @@ function M.like(track)
     vim.notify.info(track.name .. ' is already liked', NOTIFY_OPTIONS)
     return
   end
+
   if not web_api.save_to_library { track.uri } then
     vim.notify.error('Could not like ' .. track.name, NOTIFY_OPTIONS)
     return
@@ -212,6 +220,7 @@ function M.add_to_playlist(playlist, track)
     )
     return
   end
+
   if not web_api.add_to_playlist(playlist.id, { track.uri }) then
     vim.notify.error('Could not add to ' .. playlist.name, NOTIFY_OPTIONS)
     return
@@ -235,6 +244,7 @@ local function resolve_trash_playlist()
   local created =
     web_api.create_private_playlist(music_config.trash_playlist_name)
   if not created then return nil end
+
   library.add_playlist(created)
   return library.find_playlist(created.id)
 end
@@ -271,11 +281,12 @@ function M.trash(playlist_id, track)
   local is_trash = source ~= nil
     and source.name == music_config.trash_playlist_name
   local trash = not is_trash and resolve_trash_playlist() or nil
+
   if trash and web_api.add_to_playlist(trash.id, { track.uri }) then
     library.add_track(trash.id, track)
   end
-  library.save()
 
+  library.save()
   local destination = is_trash and 'Removed ' or 'Moved to trash '
   vim.notify.info(destination .. track.name, NOTIFY_OPTIONS)
 end

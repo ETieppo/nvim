@@ -144,6 +144,7 @@ local function collect_cover_tracks(picker, entry)
   local selection_row = picker:get_row(picker.manager:find_entry(entry))
   local row_count = vim.api.nvim_buf_line_count(picker.results_bufnr)
   local neighbor_count = music_config.cover_neighbor_count
+
   for offset = -neighbor_count, neighbor_count do
     local row = selection_row + offset
     local neighbor = offset ~= 0
@@ -152,6 +153,7 @@ local function collect_cover_tracks(picker, entry)
       and get_entry_at_row(picker, row)
     if neighbor then tracks[offset] = neighbor.value.track end
   end
+
   return tracks
 end
 
@@ -344,6 +346,7 @@ local function attach_catalog_search(prompt_bufnr, picker)
         vim.notify.warn('Spotify search failed', NOTIFY_OPTIONS)
         return
       end
+
       if
         query ~= latest_query
         or not vim.api.nvim_buf_is_valid(prompt_bufnr)
@@ -399,6 +402,7 @@ function M.open_search()
   local first_playlist_ids = {}
   ---@type table<string, string[]>
   local playlist_names = {}
+
   for _, playlist in ipairs(library.list_playlists()) do
     for _, track in ipairs(library.list_tracks(playlist.id)) do
       if not first_playlist_ids[track.uri] then

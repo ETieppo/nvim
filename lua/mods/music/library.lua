@@ -145,11 +145,11 @@ end
 ---@return MusicLibraryProps
 function M.get()
   if library then return library end
-
   library = storage.read_json(LIBRARY_PATH) --[[@as MusicLibraryProps|nil]]
-  if library then return library end
 
+  if library then return library end
   library = import_spotify_player_cache() or create_empty_library()
+
   M.save()
   return library
 end
@@ -165,8 +165,7 @@ function M.list_playlists()
   local current = M.get()
   local playlists = {
     current.playlists[LIKED_ID],
-    current.playlists[DISCOVER_WEEKLY_ID]
-      or create_discover_weekly_playlist {},
+    current.playlists[DISCOVER_WEEKLY_ID] or create_discover_weekly_playlist {},
   }
   for _, playlist_id in ipairs(current.playlist_ids) do
     playlists[#playlists + 1] = current.playlists[playlist_id]
@@ -222,7 +221,6 @@ end
 ---@return string|nil
 function M.resolve_cover_url(track)
   if track.cover_url then return track.cover_url end
-
   local fetched = web_api.get_track(track.uri)
   local cover_url = fetched and fetched.cover_url
   if not cover_url then return nil end
@@ -233,17 +231,19 @@ function M.resolve_cover_url(track)
     stored.cover_url = cover_url
     M.save()
   end
+
   return cover_url
 end
 
 ---@param tracks TrackDto[]
 function M.store_discover_weekly(tracks)
   local current = M.get()
-  current.discover_weekly_week =
-    os.date(DISCOVER_WEEKLY_WEEK_FORMAT) --[[@as string]]
+  current.discover_weekly_week = os.date(DISCOVER_WEEKLY_WEEK_FORMAT) --[[@as string]]
+
   local stored = current.playlists[DISCOVER_WEEKLY_ID]
   local stored_uris = stored and stored.track_uris or {}
   register_tracks(current, tracks)
+
   for _, track in ipairs(tracks) do
     if not vim.list_contains(stored_uris, track.uri) then
       current.playlists[DISCOVER_WEEKLY_ID] =
@@ -262,6 +262,7 @@ end
 function M.add_playlist(playlist)
   local current = M.get()
   if current.playlists[playlist.id] then return end
+
   current.playlist_ids[#current.playlist_ids + 1] = playlist.id
   current.playlists[playlist.id] =
     create_playlist(playlist, {}, playlist.snapshot_id)
@@ -272,6 +273,7 @@ end
 function M.add_track(playlist_id, track)
   local current = M.get()
   local playlist = current.playlists[playlist_id]
+
   if not playlist or vim.list_contains(playlist.track_uris, track.uri) then
     return
   end
@@ -285,6 +287,7 @@ end
 function M.remove_track(playlist_id, track_uri)
   local playlist = M.get().playlists[playlist_id]
   if not playlist then return end
+
   playlist.track_uris = vim.tbl_filter(
     function(uri) return uri ~= track_uri end,
     playlist.track_uris
@@ -295,11 +298,13 @@ end
 local function collect_unused_tracks(target)
   ---@type table<string, boolean>
   local used_uris = {}
+
   for _, playlist in pairs(target.playlists) do
     for _, uri in ipairs(playlist.track_uris) do
       used_uris[uri] = true
     end
   end
+
   for uri in pairs(target.tracks) do
     if not used_uris[uri] then target.tracks[uri] = nil end
   end
@@ -337,6 +342,7 @@ end
 local function sync_playlist(target, playlist)
   local stored = target.playlists[playlist.id]
   local stored_uris = stored and stored.track_uris or {}
+
   if stored and stored.snapshot_id == playlist.snapshot_id then
     target.playlists[playlist.id] =
       create_playlist(playlist, stored_uris, playlist.snapshot_id)
@@ -365,11 +371,13 @@ local function sync_playlists(target)
 
   local previous_playlists = target.playlists
   local is_reachable = true
+
+  target.playlist_ids = {}
   target.playlists = {
     [LIKED_ID] = previous_playlists[LIKED_ID],
     [DISCOVER_WEEKLY_ID] = previous_playlists[DISCOVER_WEEKLY_ID],
   }
-  target.playlist_ids = {}
+
   for _, playlist in ipairs(playlists) do
     target.playlists[playlist.id] = previous_playlists[playlist.id]
       or create_playlist(playlist, {}, nil)
@@ -405,9 +413,11 @@ function M.sync(is_forced)
     local live_track = live_tracks[uri]
     track.cover_url = track.cover_url or (live_track and live_track.cover_url)
   end
+
   if is_synced then
     target.synced_on = os.date(SYNC_DATE_FORMAT) --[[@as string]]
   end
+
   library = target
   M.save()
 

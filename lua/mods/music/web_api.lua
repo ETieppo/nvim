@@ -117,9 +117,11 @@ local function collect_pages(endpoint, query, map_item)
     if not data then return nil, response end
 
     local page_items = data.items or {}
+
     for _, item in ipairs(page_items) do
       items[#items + 1] = map_item(item)
     end
+
     if #page_items < music_config.page_limit then return items, response end
     page_query.offset = page_query.offset + music_config.page_limit
   end
