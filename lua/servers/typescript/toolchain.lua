@@ -20,7 +20,7 @@ return {
       },
     },
   },
-  treesitter = { 'typescript', 'html' },
+  treesitter = { 'typescript', 'tsx', 'javascript', 'html' },
   doc = { 'typescript', 'html', 'react', 'bun' },
   filetype_rules = {
     pattern = { ['.*%.component%.html'] = 'htmlangular' },
