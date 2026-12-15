@@ -187,7 +187,7 @@ end
 ---@param track TrackDto
 function M.queue(track)
   if soloist.send(SoloistCommandEnum.add_to_queue, { uri = track.uri }) then
-    vim.notify.info('Queued ' .. track.name, NOTIFY_OPTIONS)
+    vim.notify.success('Queued ' .. track.name, NOTIFY_OPTIONS)
   end
 end
 
@@ -281,14 +281,21 @@ function M.trash(playlist_id, track)
   local is_trash = source ~= nil
     and source.name == music_config.trash_playlist_name
   local trash = not is_trash and resolve_trash_playlist() or nil
+  local is_in_trash = trash ~= nil
+    and web_api.add_to_playlist(trash.id, { track.uri })
 
-  if trash and web_api.add_to_playlist(trash.id, { track.uri }) then
-    library.add_track(trash.id, track)
-  end
-
+  if trash and is_in_trash then library.add_track(trash.id, track) end
   library.save()
+
+  if not is_trash and not is_in_trash then
+    vim.notify.warn(
+      'Removed ' .. track.name .. ', but could not move it to trash',
+      NOTIFY_OPTIONS
+    )
+    return
+  end
   local destination = is_trash and 'Removed ' or 'Moved to trash '
-  vim.notify.info(destination .. track.name, NOTIFY_OPTIONS)
+  vim.notify.success(destination .. track.name, NOTIFY_OPTIONS)
 end
 
 ---@async
