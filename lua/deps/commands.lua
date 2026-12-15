@@ -48,7 +48,10 @@ function M.create_deps_user_command(props)
     local target = opts.fargs[2]
 
     if subcommand_name == nil or (props.target_name and target == nil) then
-      vim.notify('Not enough args\nUse ' .. build_usage(props) .. '\n' .. FACE)
+      vim.notify(
+        'Not enough args\nUse ' .. build_usage(props) .. '\n' .. FACE,
+        vim.log.levels.WARN
+      )
       return
     end
 
@@ -63,7 +66,8 @@ function M.create_deps_user_command(props)
           .. ' '
           .. props.name
           .. ' command found! '
-          .. FACE
+          .. FACE,
+        vim.log.levels.WARN
       )
       return
     end
@@ -97,7 +101,7 @@ function M.notify_missing_deps(props)
       .. table.concat(names, ',\n')
       .. '\n\nRun '
       .. props.install_command,
-    vim.log.levels.ERROR,
+    vim.log.levels.WARN,
     { title = props.title }
   )
 end

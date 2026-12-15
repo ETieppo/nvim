@@ -63,7 +63,7 @@ local function load_doc_index(slug)
   local index = require('utils.dtos').HttpResponseDto.is_success(response)
     and storage.decode_json(response.body)
   if not index then
-    vim.notify.warn(('Could not load the DevDocs index of %s'):format(slug))
+    vim.notify.error(('Could not load the DevDocs index of %s'):format(slug))
     return nil
   end
   storage.write_json(cache_path, index, false)

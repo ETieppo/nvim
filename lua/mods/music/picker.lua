@@ -343,7 +343,7 @@ local function attach_catalog_search(prompt_bufnr, picker)
     async.run(function()
       local tracks = web_api.search_tracks(query)
       if not tracks then
-        vim.notify.warn('Spotify search failed', NOTIFY_OPTIONS)
+        vim.notify.error('Spotify search failed', NOTIFY_OPTIONS)
         return
       end
 

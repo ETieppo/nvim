@@ -25,6 +25,11 @@ local TOAST_LEVEL_BY_LOG_LEVEL = {
   [vim.log.levels.WARN] = ToastLevelEnum.warn,
   [vim.log.levels.ERROR] = ToastLevelEnum.error,
 }
+---@type string[]
+local LSP_FAILURE_PATTERNS = {
+  '^Client .+ quit with exit code',
+  'Spawning process with cmd: .+ failed',
+}
 
 ---@param message any
 ---@param toast_level ToastLevelEnum
@@ -52,9 +57,16 @@ end
 ---@param opts ToastNotifyOptsProps|nil
 local function call_notifier(_, message, log_level, opts)
   if log_level == vim.log.levels.OFF then return end
+  local is_lsp_failure = vim.iter(LSP_FAILURE_PATTERNS):any(
+    ---@param pattern string
+    ---@return boolean
+    function(pattern) return tostring(message):find(pattern) ~= nil end
+  )
   show_notification(
     message,
-    TOAST_LEVEL_BY_LOG_LEVEL[log_level] or ToastLevelEnum.trace,
+    is_lsp_failure and ToastLevelEnum.error
+      or TOAST_LEVEL_BY_LOG_LEVEL[log_level]
+      or ToastLevelEnum.info,
     opts
   )
 end
