@@ -9,7 +9,10 @@ local M = {}
 function M.move_file(source_path, path)
   local destination = core_files.prepare_destination(path, source_path)
   if not destination then return end
-  vim.fn.rename(source_path, destination)
+  if vim.fn.rename(source_path, destination) ~= 0 then
+    vim.notify('Could not move ' .. source_path, vim.log.levels.ERROR)
+    return
+  end
   core_files.open_file(destination)
   vim.cmd 'bdelete! #'
 end
@@ -82,7 +85,7 @@ function M.trash_current_file()
     return
   end
   Snacks.bufdelete { force = true }
-  vim.notify('Trashed ' .. file)
+  vim.notify.success('Trashed ' .. file)
 end
 
 return M
