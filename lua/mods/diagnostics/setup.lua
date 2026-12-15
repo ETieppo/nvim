@@ -488,6 +488,7 @@ vim.diagnostic.config {
     format = wrap_virtual_diagnostic,
   },
   severity_sort = true,
+  update_in_insert = true,
   underline = false,
   signs = {
     text = {
