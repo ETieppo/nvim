@@ -17,7 +17,7 @@ dap.record_dap {
         },
       },
     },
-    configuration_toolchainaults = { sourceMaps = true },
+    configuration_defaults = { sourceMaps = true },
     ---@param path string
     ---@return dap.Adapter
     build = function(path)
@@ -35,7 +35,7 @@ dap.record_dap {
       }
     end,
   },
-  filetypes = toolchain.filetypes,
+  filetypes = toolchain.SCRIPT_FILETYPES,
   configurations = {
     { program = '${file}' },
     {
