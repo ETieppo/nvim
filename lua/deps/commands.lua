@@ -97,7 +97,7 @@ function M.notify_missing_deps(props)
       .. table.concat(names, ',\n')
       .. '\n\nRun '
       .. props.install_command,
-    vim.log.levels.WARN,
+    vim.log.levels.ERROR,
     { title = props.title }
   )
 end
