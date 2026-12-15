@@ -2,8 +2,8 @@ local lsp = require 'core.lsp.registry'
 local toolchain = require 'servers.dart.toolchain'
 
 lsp.record_lsp {
-  cmd = { 'dart', '--lsp' },
+  cmd = { 'dart', 'language-server', '--protocol=lsp' },
   filetypes = toolchain.filetypes,
-  root_markers = { 'go.work', 'go.mod', '.git', '.hg' },
+  root_markers = { 'pubspec.yaml', '.git' },
   init_options = { usePlaceholders = true },
 }
