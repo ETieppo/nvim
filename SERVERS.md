@@ -93,7 +93,7 @@ deps = { { cmd = 'ruff' } }
 depends_on = 'bun'
 depends_on = 'cargo'
 depends_on = { toolchain = 'zig', version = '^0.14' }
-depends_on = { 'emmet', 'oxlint' }
+depends_on = { 'java', 'bun' }
 ```
 
 ## Versions
@@ -128,12 +128,22 @@ depends_on = { 'emmet', 'oxlint' }
 
 > It shows once per language per session, on that language's first `FileType`. It is skipped outside the LSP root when the LSP config sets `workspace_required`. It only knows the deps of languages already loaded, so a reference to a language that is not loaded yet counts only that language's toolchain deps. `:Lang i` loads every language first, so it can find more than the warning did.
 
-## LSP name collisions
+## Several LSPs in one language
 
-> The LSP name is the toolchain `lsp` or the folder name. A second `record_lsp` that resolves to the same name is ignored silently.
+> The LSP name is the `name` given to `record_lsp`, else the toolchain `lsp`, else the folder name. A second `record_lsp` that resolves to the same name is ignored silently, so every LSP after the first needs its own `name`. All of them belong to the same language: one `:Lang i`, and a buffer matched by any of them gets the missing-deps warning.
 
 ```lua
 return { lsp = 'rust-analyzer' }
+lsp.record_lsp { name = 'oxlint', cmd = { 'oxlint', '--lsp' } }
+```
+
+## An LSP never starts without its server
+
+> Neovim only checks that `cmd[1]` is executable. When no entry in `deps` has that `cmd` (a runtime such as `bun`, or a `cmd` function), the LSP starts only once none of its own `deps` is missing. A runtime is therefore never an entry in `deps`: it goes in the `depends_on` of the server's dep, and only when the server needs it to run or to be installed. Listing the runtime as a dep makes it look like the server and disables this check.
+
+```lua
+cmd = { 'bun', SERVER_SCRIPT },
+deps = { { cmd = 'haxe-language-server', depends_on = 'bun', check_cmd = ("test -f '%s'"):format(SERVER_SCRIPT) } }
 ```
 
 ## Linters and formatters: one per filetype

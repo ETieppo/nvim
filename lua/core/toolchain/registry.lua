@@ -15,7 +15,7 @@ local deps_mod = require 'deps.deps_mod'
 
 ---@class RecordedLangProps : LangDepsProps
 ---@field lang string
----@field lsp string
+---@field lsps string[]
 ---@field deps DepProps[]
 
 ---@class LangRegistryModProps
@@ -45,7 +45,7 @@ function M.record_toolchain(lang)
     depends_on = lang.depends_on,
     deps = deps_mod.normalize_deps(lang_name, lang.deps or {}),
     treesitter = lang.treesitter,
-    lsp = lang.lsp or lang_name,
+    lsps = { lang.lsp or lang_name },
     filetypes = lang.filetypes,
   }
 end
@@ -74,14 +74,22 @@ end
 ---@return string
 function M.resolve_lsp_name(lang_name)
   local lang = recorded_langs[lang_name]
-  return lang and lang.lsp or lang_name
+  return lang and lang.lsps[1] or lang_name
 end
 
----@param lang RecordedLangProps
+---@param lang_name string
+---@param lsp_name string
+function M.record_lsp_name(lang_name, lsp_name)
+  local lang = recorded_langs[lang_name]
+  if lang and not vim.list_contains(lang.lsps, lsp_name) then
+    table.insert(lang.lsps, lsp_name)
+  end
+end
+
+---@param lsp_config vim.lsp.Config|nil
 ---@param buffer integer
 ---@return boolean
-local function is_buffer_inside_lang_workspace(lang, buffer)
-  local lsp_config = vim.lsp.config[lang.lsp]
+local function is_buffer_inside_lang_workspace(lsp_config, buffer)
   if not lsp_config or not lsp_config.workspace_required then return true end
   return vim.fs.root(buffer, lsp_config.root_markers or {}) ~= nil
 end
@@ -94,10 +102,16 @@ function M.find_langs_for_buffer(filetype, buffer)
     ---@param lang RecordedLangProps
     ---@return boolean
     function(lang)
-      local lsp_config = vim.lsp.config[lang.lsp]
-      local filetypes = lsp_config and lsp_config.filetypes or { lang.lang }
-      return vim.list_contains(filetypes, filetype)
-        and is_buffer_inside_lang_workspace(lang, buffer)
+      return vim.iter(lang.lsps):any(
+        ---@param lsp_name string
+        ---@return boolean
+        function(lsp_name)
+          local lsp_config = vim.lsp.config[lsp_name]
+          local filetypes = lsp_config and lsp_config.filetypes or { lang.lang }
+          return vim.list_contains(filetypes, filetype)
+            and is_buffer_inside_lang_workspace(lsp_config, buffer)
+        end
+      )
     end,
     vim.tbl_values(recorded_langs)
   )

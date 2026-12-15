@@ -75,15 +75,32 @@ end
 ---@param config LspProps
 function M.record_lsp(config)
   local lang_name = helpers.get_caller_directory_name()
-  local lsp_name = lang_registry.resolve_lsp_name(lang_name)
+  local lsp_name = config.name or lang_registry.resolve_lsp_name(lang_name)
   if vim.list_contains(recorded_lsps, lsp_name) then return end
 
-  deps_mod.record_tool_deps(
-    recorded_deps,
-    lang_name,
-    type(config.cmd) == 'table' and config.cmd[1] or nil,
-    config.deps
-  )
+  local executable = type(config.cmd) == 'table' and config.cmd[1] or nil
+  deps_mod.record_tool_deps(recorded_deps, lang_name, executable, config.deps)
+  lang_registry.record_lsp_name(lang_name, lsp_name)
+
+  local deps = config.deps or {}
+  local is_server_checked_by_nvim = #deps == 0
+    or vim.iter(deps):any(
+      ---@param dep DepProps
+      ---@return boolean
+      function(dep) return dep.cmd == executable end
+    )
+  if not is_server_checked_by_nvim then
+    local root_dir = config.root_dir
+    local is_server_installed = false
+    config.root_dir = function(buffer, on_dir)
+      is_server_installed = is_server_installed
+        or #deps_mod.find_missing(deps) == 0
+      if not is_server_installed then return end
+      if type(root_dir) == 'function' then return root_dir(buffer, on_dir) end
+      on_dir(root_dir)
+    end
+  end
+
   config.deps = nil
   recorded_configs[lsp_name] = config
   table.insert(recorded_lsps, lsp_name)

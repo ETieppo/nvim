@@ -66,7 +66,7 @@ local nvim_deps = {
 ---@type RecordedLangProps
 local nvim_lang = {
   lang = 'nvim',
-  lsp = 'nvim',
+  lsps = { 'nvim' },
   deps = nvim_deps,
 }
 
