@@ -2,7 +2,7 @@ local toolchain = require 'servers.typescript.toolchain'
 
 require('core.formatter.registry').record_fmt {
   lang = vim.list_extend(
-    { toolchain.ANGULAR_TEMPLATE_FILETYPE },
+    vim.list_slice(toolchain.HTML_FILETYPES),
     toolchain.SCRIPT_FILETYPES
   ),
   formatter = 'oxfmt',
