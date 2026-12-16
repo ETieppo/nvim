@@ -4,6 +4,7 @@ local toolchain = require 'servers.typescript.toolchain'
 
 local ANGULAR_LSP = 'angular'
 local ANGULAR_SERVER = 'ngserver'
+local KEEP_ALIVE_ON_REJECTION = '--unhandled-rejections=warn'
 local DOCUMENT_HIGHLIGHT_METHOD = 'textDocument/documentHighlight'
 local SCRIPT_FILES_GLOB = '*.{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
 local EXCLUDED_GLOBS = { '.git/', 'node_modules/' }
@@ -285,6 +286,10 @@ lsp.record_lsp {
     }, dispatchers, {
       cwd = config.cmd_cwd or config.root_dir,
       detached = config.detached,
+      env = {
+        BUN_OPTIONS = KEEP_ALIVE_ON_REJECTION,
+        NODE_OPTIONS = KEEP_ALIVE_ON_REJECTION,
+      },
     })
   end,
   filetypes = vim.list_extend({ 'typescript' }, toolchain.HTML_FILETYPES),
