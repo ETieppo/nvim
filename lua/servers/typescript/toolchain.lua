@@ -5,9 +5,9 @@ local SCRIPT_FILETYPES = {
   'typescriptreact',
 }
 local ANGULAR_TEMPLATE_FILETYPE = 'htmlangular'
-local MARKUP_FILETYPES = {
-  'html',
-  ANGULAR_TEMPLATE_FILETYPE,
+local ANGULAR_ROOT_MARKERS = { 'angular.json', 'nx.json' }
+local HTML_FILETYPES = { 'html', ANGULAR_TEMPLATE_FILETYPE }
+local MARKUP_FILETYPES = vim.list_extend(vim.list_slice(HTML_FILETYPES), {
   'css',
   'scss',
   'sass',
@@ -15,7 +15,7 @@ local MARKUP_FILETYPES = {
   'vue',
   'svelte',
   'astro',
-}
+})
 
 ---@type LangToolchainProps
 return {
@@ -39,6 +39,8 @@ return {
     pattern = { ['.*%.component%.html'] = ANGULAR_TEMPLATE_FILETYPE },
   },
   SCRIPT_FILETYPES = SCRIPT_FILETYPES,
+  HTML_FILETYPES = HTML_FILETYPES,
   MARKUP_FILETYPES = MARKUP_FILETYPES,
   ANGULAR_TEMPLATE_FILETYPE = ANGULAR_TEMPLATE_FILETYPE,
+  ANGULAR_ROOT_MARKERS = ANGULAR_ROOT_MARKERS,
 }
