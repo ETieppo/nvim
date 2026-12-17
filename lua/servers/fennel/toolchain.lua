@@ -1,5 +1,8 @@
 ---@type LangToolchainProps
 return {
   docs_ignore = true,
-  deps = { { cmd = 'fennel' } },
+  short = 'fnl',
+  deps = {
+    { cmd = 'fennel' },
+  },
 }
