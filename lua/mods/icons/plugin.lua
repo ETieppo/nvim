@@ -74,6 +74,7 @@ local apply_langs = {
   { suffix = 'ts', icon_prefix = 'Nest', icon = '\u{E83B}' },
   { suffix = 'lua', icon_prefix = 'Lua', icon = '\u{E620}' },
   { suffix = 'go', icon_prefix = 'Go', icon = '\u{E65e}' },
+  { suffix = 'fnl', icon_prefix = 'Fennel', icon = '\u{E6af}' },
 }
 
 local KOF_ICON = {
