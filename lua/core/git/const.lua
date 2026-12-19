@@ -4,6 +4,6 @@
 
 ---@type GitSignCharsProps
 return {
-  unstaged = '¦',
-  staged = '┆',
+  unstaged = '┆',
+  staged = '¦',
 }

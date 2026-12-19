@@ -27,6 +27,24 @@ plugins.record {
   cmd = 'Neotree',
   opts = function()
     local sign_chars = require 'core.git.const'
+    local git_symbols = {
+      added = '',
+      deleted = '',
+      modified = '',
+      renamed = '',
+      untracked = sign_chars.unstaged,
+      ignored = sign_chars.unstaged,
+      unstaged = sign_chars.unstaged,
+      conflict = sign_chars.unstaged,
+      staged = sign_chars.staged,
+    }
+    local directory_git_symbols = vim.tbl_extend('force', git_symbols, {
+      added = sign_chars.unstaged,
+      deleted = sign_chars.unstaged,
+      modified = sign_chars.unstaged,
+      renamed = sign_chars.unstaged,
+      conflict = '',
+    })
     return {
       zindex = 100,
       hide_root_node = true,
@@ -34,17 +52,42 @@ plugins.record {
       default_component_configs = {
         indent = { with_expanders = false },
         icon = build_padded_folder_icons(),
-        git_status = {
-          symbols = {
-            added = sign_chars.unstaged,
-            deleted = sign_chars.unstaged,
-            modified = sign_chars.unstaged,
-            renamed = sign_chars.unstaged,
-            untracked = sign_chars.unstaged,
-            ignored = sign_chars.unstaged,
-            unstaged = '',
-            conflict = sign_chars.unstaged,
-            staged = sign_chars.staged,
+        git_status = { symbols = git_symbols },
+      },
+      renderers = {
+        directory = {
+          { 'indent' },
+          { 'icon' },
+          { 'current_filter' },
+          {
+            'container',
+            content = {
+              { 'name', zindex = 10 },
+              {
+                'symlink_target',
+                zindex = 10,
+                highlight = 'NeoTreeSymbolicLinkTarget',
+              },
+              { 'clipboard', zindex = 10 },
+              {
+                'diagnostics',
+                errors_only = true,
+                zindex = 20,
+                align = 'right',
+                hide_when_expanded = true,
+              },
+              {
+                'git_status',
+                symbols = directory_git_symbols,
+                zindex = 10,
+                align = 'right',
+                hide_when_expanded = true,
+              },
+              { 'file_size', zindex = 10, align = 'right' },
+              { 'type', zindex = 10, align = 'right' },
+              { 'last_modified', zindex = 10, align = 'right' },
+              { 'created', zindex = 10, align = 'right' },
+            },
           },
         },
       },
