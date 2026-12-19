@@ -45,6 +45,7 @@ local type_colors = {
   { file_type = 'pipe', color = '#e63300' },
   { file_type = 'processor', color = '#FFB74D' },
   { file_type = 'log', color = '#FFB74D' },
+  { file_type = 'logger', color = '#FFB74D' },
   { file_type = 'provider', color = '#FFE082' },
   { file_type = 'repository', color = '#78909C' },
   { file_type = 'resolver', color = '#FFC0CB' },
@@ -66,6 +67,12 @@ local type_colors = {
   { file_type = 'page', color = '#FF7043' },
   { file_type = 'setup', color = '#565c16' },
   { file_type = 'prop', color = '#9A5B13' },
+  { file_type = 'layout', color = '#3346fc' },
+  { file_type = 'context', color = '#44A047' },
+  { file_type = 'anim', color = '#ff008a' },
+  { file_type = 'animation', color = '#ff008a' },
+  { file_type = 'frag', color = '#8B5CF6' },
+  { file_type = 'fragment', color = '#8B5CF6' },
 }
 
 ---@type IconLangDefinition[]
