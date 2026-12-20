@@ -33,6 +33,12 @@ if profile.is_max_profile() then
   )
   vim.keymap.set(
     'n',
+    '<leader>mks',
+    function() require('mods.music.player').kill_soloist() end,
+    { desc = '[M]usic [K]ill [S]oloist' }
+  )
+  vim.keymap.set(
+    'n',
     '<leader>mqd',
     function()
       require('utils.async').run(

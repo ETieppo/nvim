@@ -335,4 +335,12 @@ function M.toggle_pause() async.run(toggle_pause) end
 
 function M.toggle_shuffle() async.run(toggle_shuffle) end
 
+function M.kill_soloist()
+  if soloist.kill() then
+    vim.notify.info('Soloist stopped', NOTIFY_OPTIONS)
+    return
+  end
+  vim.notify.warn('Soloist is not running', NOTIFY_OPTIONS)
+end
+
 return M

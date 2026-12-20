@@ -235,6 +235,8 @@ local function spawn_daemon(api_key)
     DATA_DIRECTORY,
     '--ws',
     LISTEN_ADDRESS,
+    '--initial-volume',
+    tostring(music_config.soloist_initial_volume),
   }, function(code) daemon.exit_code = code end)
   if not is_spawned then return nil, spawn_error end
   return daemon, nil
@@ -449,5 +451,11 @@ end
 
 ---@return boolean
 function M.is_shuffling() return state.is_shuffling end
+
+---@return boolean
+function M.kill()
+  local running_pid = find_running_pid()
+  return running_pid ~= nil and vim.uv.kill(running_pid, 'sigterm') == 0
+end
 
 return M

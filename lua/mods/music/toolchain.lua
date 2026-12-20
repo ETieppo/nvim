@@ -37,6 +37,7 @@
 ---@field genre_min_tag_count integer
 ---@field genre_save_interval integer
 ---@field notify_options ToastNotifyOptsProps
+---@field soloist_initial_volume integer
 
 local home_directory = vim.uv.os_homedir() or ''
 
@@ -92,4 +93,5 @@ return {
   genre_min_tag_count = 50,
   genre_save_interval = 50,
   notify_options = { title = 'Music' },
+  soloist_initial_volume = 100,
 }
