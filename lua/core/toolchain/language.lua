@@ -147,7 +147,9 @@ function M.resolve_lang_deps(lang)
     function(dep)
       local required_versions = collector.required_versions[dep.cmd]
       if not required_versions then return dep end
-      return deps_mod.add_required_versions(dep, required_versions)
+      local versioned_dep = deps_mod.add_required_versions(dep, required_versions)
+      deps_mod.add_to_session_path({ versioned_dep }, true)
+      return versioned_dep
     end,
     collector.resolution.deps
   )
@@ -180,7 +182,10 @@ function M.install_lang_deps(name_or_short)
   notify_unresolved_references(resolution)
   deps_mod.install(
     resolution.deps,
-    function() test_registry.enable_lang_test_adapters(lang.lang) end
+    function()
+      test_registry.enable_lang_test_adapters(lang.lang)
+      lsp_registry.enable_lang_lsps(lang.lsps)
+    end
   )
 end
 

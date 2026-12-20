@@ -28,7 +28,7 @@ local POWERSHELL_COMMAND_ARGS = {
   '-Command',
 }
 local RC_APPEND_TEMPLATE = [[printf '\n# %%s\n%%s\n' %s %s >> %s]]
-local PATH_EXPORT_TEMPLATE = 'export PATH="$PATH:%s"'
+local PATH_EXPORT_TEMPLATE = 'export PATH="%s:$PATH"'
 
 ---@type table<ShellNameEnum, ShellDefinitionProps>
 local definitions = {

@@ -123,4 +123,16 @@ function M.enable_lsps()
   vim.lsp.enable(recorded_lsps)
 end
 
+---@param lsp_names string[]
+function M.enable_lang_lsps(lsp_names)
+  if not are_lsps_enabled then return end
+  local recorded_names = vim.tbl_filter(
+    ---@param lsp_name string
+    ---@return boolean
+    function(lsp_name) return vim.list_contains(recorded_lsps, lsp_name) end,
+    lsp_names
+  )
+  if #recorded_names > 0 then vim.lsp.enable(recorded_names) end
+end
+
 return M

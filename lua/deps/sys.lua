@@ -102,13 +102,20 @@ function M.is_in_inherited_path(dir)
 end
 
 ---@param dir string
+---@param moves_to_front? boolean
 ---@return boolean
-function M.add_to_path(dir)
+function M.add_to_path(dir, moves_to_front)
   if vim.fn.isdirectory(dir) == 0 then return false end
   local current_path = vim.env.PATH or ''
   local entries = vim.split(current_path, path_list_separator, { plain = true })
 
-  if vim.list_contains(entries, dir) then return false end
+  if vim.list_contains(entries, dir) then
+    if not moves_to_front or entries[1] == dir then return false end
+    current_path = table.concat(
+      vim.tbl_filter(function(entry) return entry ~= dir end, entries),
+      path_list_separator
+    )
+  end
   vim.env.PATH = current_path == '' and dir
     or dir .. path_list_separator .. current_path
 

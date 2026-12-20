@@ -72,6 +72,11 @@ local OS_INSTRUCTION_KEYS = {
 }
 local SHELL_CHARACTERS_PATTERN = '[%s|&;$()<>`\'"]'
 local VERSION_FLAGS = { '--version', 'version', '-version' }
+local VERSION_OPERATOR_PATTERN = '^([<>=~^]*)(.*)$'
+local SPACED_VERSION_OPERATOR_PATTERN = '([<>=~^]+)%s+'
+local HYPHEN_VERSION_RANGE_PATTERN = '%s%-%s'
+local MAJOR_VERSION_PLACEHOLDER_PATTERN = '{([^{}]*)major}'
+local VERSION_PART_COUNT = 3
 local RELEASES_DIR_NAME = 'debug-adapters'
 local ARCHIVE_DOWNLOAD_STEPS = {
   'curl -fsSL -o "$temporary_dir/archive" "$url"',
@@ -161,6 +166,79 @@ local function get_declared_versions(dep)
   return vim.list_slice(helpers.ensure_list(dep.version or {}))
 end
 
+---@param written_version string
+---@return string
+local function bump_last_written_part(written_version)
+  ---@type integer[]
+  local written_parts = {}
+  for _, part in ipairs(vim.split(written_version, '.', { plain = true })) do
+    local number = tonumber(part)
+    if not number or #written_parts == VERSION_PART_COUNT then break end
+    table.insert(written_parts, number)
+  end
+  if #written_parts == 0 then return written_version end
+
+  written_parts[#written_parts] = written_parts[#written_parts] + 1
+  return table.concat(written_parts, '.')
+end
+
+---@param spec string
+---@return string[]
+local function expand_version_spec(spec)
+  if spec:find(HYPHEN_VERSION_RANGE_PATTERN) then return { spec } end
+
+  local glued_spec = spec:gsub(SPACED_VERSION_OPERATOR_PATTERN, '%1')
+  return vim.tbl_map(
+    ---@param token string
+    ---@return string
+    function(token)
+      local operator, written_version = token:match(VERSION_OPERATOR_PATTERN)
+      if operator == '=' or operator == '==' then return written_version end
+      if operator == '<=' then
+        return '<' .. bump_last_written_part(written_version)
+      end
+      if operator == '>' then
+        return '>=' .. bump_last_written_part(written_version)
+      end
+      return token
+    end,
+    vim.split(vim.trim(glued_spec), '%s+')
+  )
+end
+
+---@param specs string[]
+---@return string[]
+local function expand_version_specs(specs)
+  return vim.iter(specs):map(expand_version_spec):flatten():totable()
+end
+
+---@param text string
+---@param dep DepProps
+---@return string
+local function fill_major_version_placeholder(text, dep)
+  local pinned_specs = expand_version_specs(get_declared_versions(dep))
+  local pinned_major = vim.iter(pinned_specs):fold(
+    0,
+    ---@param highest integer
+    ---@param spec string
+    ---@return integer
+    function(highest, spec)
+      local range = vim.version.range(spec)
+      return range and math.max(highest, range.from.major) or highest
+    end
+  )
+  return (
+    text:gsub(
+      MAJOR_VERSION_PLACEHOLDER_PATTERN,
+      ---@param prefix string
+      ---@return string
+      function(prefix)
+        return pinned_major > 0 and prefix .. pinned_major or ''
+      end
+    )
+  )
+end
+
 ---@param dep DepProps
 ---@param versions string[]
 ---@return DepProps
@@ -190,7 +268,7 @@ local function is_installed(dep, environment)
 
   local version = find_version(dep, environment)
   return version ~= nil
-    and vim.iter(required_versions):all(
+    and vim.iter(expand_version_specs(required_versions)):all(
       ---@param spec string
       ---@return boolean
       function(spec)
@@ -319,7 +397,8 @@ end
 ---@return string|nil command
 ---@return PackageManager|nil package_manager
 local function build_install_command(dep, environment)
-  local instruction = select_instruction(dep, environment)
+  local instruction =
+    fill_major_version_placeholder(select_instruction(dep, environment), dep)
   if instruction:find(SHELL_CHARACTERS_PATTERN) then return instruction, nil end
   if not environment.package_manager then return nil, nil end
 
@@ -336,11 +415,13 @@ local function build_install_command(dep, environment)
     resolution.package_manager
 end
 
----@param input string|OsInstructionProps|nil
+---@param dep DepProps
 ---@return string|nil
-local function get_extracted_env_path(input)
-  if not input or type(input) == 'string' then return input end
-  return input[os_mod.get_name()]
+local function get_extracted_env_path(dep)
+  local input = dep.push_to_path
+  if not input then return nil end
+  local path = type(input) == 'string' and input or input[os_mod.get_name()]
+  return path and fill_major_version_placeholder(path, dep)
 end
 
 ---@param deps DepProps[]
@@ -354,7 +435,7 @@ function M.find_missing(deps, environment)
     function(dep)
       local shell = active_environment.shell
       return not is_installed(dep, active_environment)
-        or lacks_path_export(get_extracted_env_path(dep.push_to_path), shell)
+        or lacks_path_export(get_extracted_env_path(dep), shell)
         or #find_missing_env_lines(dep.push_env, shell) > 0
     end,
     filter_supported(deps, active_environment.os_name)
@@ -362,16 +443,20 @@ function M.find_missing(deps, environment)
 end
 
 ---@param deps DepProps[]
-function M.add_to_session_path(deps)
+---@param moves_to_front? boolean
+function M.add_to_session_path(deps, moves_to_front)
   for _, dep in ipairs(filter_supported(deps, os_mod.get_name())) do
-    local path = get_extracted_env_path(dep.push_to_path)
-    if path then os_mod.add_to_path(os_mod.expand_home_path(path)) end
+    local path = get_extracted_env_path(dep)
+    if path then
+      os_mod.add_to_path(os_mod.expand_home_path(path), moves_to_front)
+    end
     if dep.release then
       os_mod.add_to_path(
         vim.fs.joinpath(
           get_release_dir(dep.cmd),
           dep.release.bin_subdir or 'bin'
-        )
+        ),
+        moves_to_front
       )
     end
   end
@@ -421,7 +506,7 @@ function M.plan(deps, environment)
     end
 
     local label = (dep.lang or dep.cmd):upper()
-    local path_source = get_extracted_env_path(dep.push_to_path)
+    local path_source = get_extracted_env_path(dep)
     local reachable = installed or install_command ~= nil
     local env_lines = reachable
         and vim.tbl_filter(

@@ -98,11 +98,15 @@ depends_on = { 'java', 'bun' }
 
 ## Versions
 
-> `min_version` checks the dep's own command and means `>=`. `version`, or the version given through `depends_on`, is a `vim.version.range` spec. A compound spec like `>=0.14 <0.15` silently keeps only the first half. An invalid spec marks the dep as missing forever. A dep with the wrong version counts as missing, and `:Lang i` runs its usual install command again, which does not choose the version.
+> `min_version` checks the dep's own command and means `>=`. `version`, or the version given through `depends_on`, is a `vim.version.range` spec (`>`, `>=`, `<`, `<=`, `=`, `^`, `~`) that compares only the parts written: `21` and `=21` take any 21.x, `<=21` takes 21.x and below, `>21` starts at 22. Specs separated by spaces must all hold (`>=21 <22`), and ` - ` makes a range (`21 - 22`). An invalid spec marks the dep as missing forever. A dep with the wrong version counts as missing.
+>
+> `{major}` in `os`, `install_command` or `push_to_path` becomes the highest major that the dep's `version` specs require, preceded by whatever is written before `major` inside the braces. With no `version`, or one that only requires major 0, the whole placeholder disappears, so the same entry installs the latest package. `min_version` never fills it. Without the placeholder, `:Lang i` runs the same install command whatever the version.
 
 ```lua
 { cmd = 'java', min_version = '21' }
 { cmd = 'zig', version = { '^0.14' } }
+{ cmd = 'java', os = { macos = 'openjdk{@major}', linux = 'jdk{major}-openjdk' }, push_to_path = { macos = '/opt/homebrew/opt/openjdk{@major}/bin' } }
+depends_on = { toolchain = 'java', version = '21' }
 ```
 
 ## Which install command runs
