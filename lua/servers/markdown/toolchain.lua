@@ -1,5 +1,5 @@
 ---@type LangToolchainProps
 return {
-  toolchain = false,
+  short = 'md',
   treesitter = { 'markdown', 'markdown_inline' },
 }
