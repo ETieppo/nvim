@@ -6,10 +6,11 @@ return {
       cmd = 'java',
       min_version = '21',
       os = {
-        linux = 'jdk-openjdk',
-        macos = 'openjdk',
-        windows = 'java/openjdk',
+        linux = 'jdk{major}-openjdk',
+        macos = 'openjdk{@major}',
+        windows = 'java/openjdk{major}',
       },
+      push_to_path = { macos = '/opt/homebrew/opt/openjdk{@major}/bin' },
     },
   },
 }
