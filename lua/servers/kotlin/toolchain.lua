@@ -1,2 +1,8 @@
 ---@type LangToolchainProps
-return { depends_on = 'java' }
+return {
+  short = 'kt',
+  depends_on = {
+    toolchain = 'java',
+    version = '21',
+  },
+}
