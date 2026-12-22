@@ -2,6 +2,7 @@ local os_mod = require 'deps.sys'
 local OsNameEnum = require('deps.enums').OsNameEnum
 local DepsEventEnum = require('deps.enums').DepsEventEnum
 local ShellNameEnum = require('deps.enums').ShellNameEnum
+local helpers = require 'utils.helpers'
 
 ---@class ShellDefinitionProps
 ---@field command_args string[]
@@ -27,7 +28,8 @@ local POWERSHELL_COMMAND_ARGS = {
   'Bypass',
   '-Command',
 }
-local RC_APPEND_TEMPLATE = [[printf '\n# %%s\n%%s\n' %s %s >> %s]]
+local RC_APPEND_TEMPLATE =
+  [[{ printf '\n# %%s\n' %s; printf '%%s\n' %s; } >> %s]]
 local PATH_EXPORT_TEMPLATE = 'export PATH="%s:$PATH"'
 
 ---@type table<ShellNameEnum, ShellDefinitionProps>
@@ -144,12 +146,15 @@ function Shell:has_rc_entry(references)
 end
 
 ---@param label string
----@param line string
+---@param lines string|string[]
 ---@return string
-function Shell:build_rc_append(label, line)
+function Shell:build_rc_append(label, lines)
   return RC_APPEND_TEMPLATE:format(
     vim.fn.shellescape(label),
-    vim.fn.shellescape(line),
+    table.concat(
+      vim.tbl_map(vim.fn.shellescape, helpers.ensure_list(lines)),
+      ' '
+    ),
     self.rc_file
   )
 end

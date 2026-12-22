@@ -522,9 +522,11 @@ function M.plan(deps, environment)
 
     for _, env_line in ipairs(env_lines) do
       exported_entries[env_line] = true
-      table.insert(steps, shell:build_rc_append(label, env_line))
     end
-    if #env_lines > 0 then table.insert(steps, shell:build_rc_source()) end
+    if #env_lines > 0 then
+      table.insert(steps, shell:build_rc_append(label, env_lines))
+      table.insert(steps, shell:build_rc_source())
+    end
     if install_command then table.insert(steps, install_command) end
     if path_source and exports_path then
       exported_entries[path_source] = true
