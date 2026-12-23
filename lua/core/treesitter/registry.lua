@@ -1,3 +1,4 @@
+local helpers = require 'utils.helpers'
 local ignorable_registry = require 'utils.ignorable_registry'
 
 ---@class TreesitterInstallInfoProps
@@ -11,6 +12,18 @@ local ignorable_registry = require 'utils.ignorable_registry'
 
 ---@class TreesitterModProps
 local M = {}
+
+local BRACKET_INDENTS_QUERY_TEMPLATE = [[
+[
+  (%s)
+] @indent.begin
+
+[
+  "}"
+  ")"
+  "]"
+] @indent.branch @indent.end
+]]
 
 local treesitter_registry = ignorable_registry.new()
 
@@ -49,6 +62,16 @@ end
 ---@param lang string
 function M.treesitter_ignore(lang)
   ignorable_registry.ignore(treesitter_registry, lang)
+end
+
+---@param node_names string[]
+function M.record_bracket_indents(node_names)
+  local lang_name = helpers.get_caller_directory_name()
+  vim.treesitter.query.set(
+    lang_name,
+    'indents',
+    BRACKET_INDENTS_QUERY_TEMPLATE:format(table.concat(node_names, ')\n  ('))
+  )
 end
 
 ---@return table<string, TreesitterInstallInfoProps>
