@@ -2,6 +2,7 @@ local async = require 'utils.async'
 local credentials = require 'mods.music.credentials'
 local music_config = require 'mods.music.toolchain'
 local music_enums = require 'mods.music.enums'
+local os_mod = require 'deps.sys'
 local storage = require 'utils.storage'
 local websocket = require 'utils.websocket'
 
@@ -307,7 +308,7 @@ local function start_daemon(has_endpoint)
 end
 
 local function start_mpris_adapter()
-  if vim.fn.executable(MPRIS_ADAPTER_EXECUTABLE) ~= 1 then return end
+  if not os_mod.has_executable(MPRIS_ADAPTER_EXECUTABLE) then return end
   spawn_detached(
     MPRIS_ADAPTER_EXECUTABLE,
     { '--data-dir', DATA_DIRECTORY },

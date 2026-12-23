@@ -131,6 +131,14 @@ function M.read_program_stdout(argv)
   return result.stdout or ''
 end
 
+---@param name string
+---@param args string[]
+---@return string|nil
+function M.read_executable_stdout(name, args)
+  local path = M.which(name)
+  return path and M.read_program_stdout { path, unpack(args) }
+end
+
 ---@param command string
 ---@return string|nil
 function M.read_command_output(command)

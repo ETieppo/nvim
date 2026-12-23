@@ -6,17 +6,13 @@ local os_mod = require 'deps.sys'
 
 ---@return string[]
 local function find_main_package_dirs()
-  local go = os_mod.which 'go'
-  if not go then return {} end
-
-  local output = os_mod.read_program_stdout {
-    go,
+  local output = os_mod.read_executable_stdout('go', {
     'list',
     '-e',
     '-f',
     '{{if eq .Name "main"}}{{.Dir}}{{end}}',
     './...',
-  }
+  })
   if not output then return {} end
 
   return vim.split(output, '\n', { trimempty = true })
