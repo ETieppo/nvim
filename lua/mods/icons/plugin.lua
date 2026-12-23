@@ -104,6 +104,12 @@ local custom_icons = {
     color = '#ac0000',
     name = 'NestTemplate',
   },
+  -- TODO: when blood gets official icon, replace it
+  blood = {
+    color = '#dc1f3a',
+    icon = '\u{e275}',
+    name = 'blood',
+  },
 }
 
 local function pad_devicons(devicons)
