@@ -1,5 +1,6 @@
 local lsp = require 'core.lsp.registry'
 local ripgrep = require 'utils.ripgrep'
+local uv_handle = require 'utils.uv_handle'
 local toolchain = require 'servers.typescript.toolchain'
 
 local ANGULAR_LSP = 'angular'
@@ -178,9 +179,7 @@ lsp.record_lsp {
       callback = function(event)
         if event.data and event.data.client_id ~= client.id then return end
         local pending_refresh = pending_refreshes[client.id]
-        if pending_refresh and not pending_refresh:is_closing() then
-          pending_refresh:close()
-        end
+        if pending_refresh then uv_handle.close(pending_refresh) end
         pending_refreshes[client.id] = vim.defer_fn(
           function() refresh_closed_file_errors(client) end,
           REFRESH_DELAY_MS
@@ -276,21 +275,22 @@ lsp.record_lsp {
     local executable = vim.fn.exepath(ANGULAR_SERVER)
     local probe_location =
       vim.fs.dirname(vim.uv.fs_realpath(executable) or executable)
-    return vim.lsp.rpc.start({
-      ANGULAR_SERVER,
-      '--stdio',
-      '--tsProbeLocations',
-      probe_location,
-      '--ngProbeLocations',
-      probe_location,
-    }, dispatchers, {
-      cwd = config.cmd_cwd or config.root_dir,
-      detached = config.detached,
-      env = {
+    return lsp.start_server(
+      {
+        ANGULAR_SERVER,
+        '--stdio',
+        '--tsProbeLocations',
+        probe_location,
+        '--ngProbeLocations',
+        probe_location,
+      },
+      dispatchers,
+      config,
+      {
         BUN_OPTIONS = KEEP_ALIVE_ON_REJECTION,
         NODE_OPTIONS = KEEP_ALIVE_ON_REJECTION,
-      },
-    })
+      }
+    )
   end,
   filetypes = vim.list_extend({ 'typescript' }, toolchain.HTML_FILETYPES),
   root_markers = toolchain.ANGULAR_ROOT_MARKERS,

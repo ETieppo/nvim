@@ -10,10 +10,7 @@ local ROSLYN_COMMAND = {
 
 ---@return string|nil
 local function find_dotnet_root()
-  local dotnet = os_mod.which 'dotnet'
-  if not dotnet then return nil end
-
-  local sdks = os_mod.read_program_stdout { dotnet, '--list-sdks' }
+  local sdks = os_mod.read_executable_stdout('dotnet', { '--list-sdks' })
   ---@type string|nil
   local sdk_dir = sdks and sdks:match '%[(.-)%]'
   if not sdk_dir then return nil end
@@ -30,11 +27,12 @@ lsp.record_lsp {
     },
   },
   cmd = function(dispatchers, config)
-    return vim.lsp.rpc.start(ROSLYN_COMMAND, dispatchers, {
-      cwd = config.cmd_cwd or config.root_dir,
-      env = { DOTNET_ROOT = find_dotnet_root() or '' },
-      detached = config.detached,
-    })
+    return lsp.start_server(
+      ROSLYN_COMMAND,
+      dispatchers,
+      config,
+      { DOTNET_ROOT = find_dotnet_root() or '' }
+    )
   end,
   filetypes = { lang_name },
   root_dir = function(bufnr, on_dir)

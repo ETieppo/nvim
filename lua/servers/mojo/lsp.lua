@@ -22,10 +22,10 @@ end
 
 lsp.record_lsp {
   cmd = function(dispatchers, config)
-    return vim.lsp.rpc.start(
+    return lsp.start_server(
       { find_sdk_lsp_server(config.root_dir) },
       dispatchers,
-      { cwd = config.cmd_cwd or config.root_dir, detached = config.detached }
+      config
     )
   end,
   filetypes = { 'mojo' },

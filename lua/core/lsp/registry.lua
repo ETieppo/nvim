@@ -63,6 +63,19 @@ function M.convert_completion_kind_names_on_init(client)
   end
 end
 
+---@param command string[]
+---@param dispatchers vim.lsp.rpc.Dispatchers
+---@param config vim.lsp.ClientConfig
+---@param env? table<string, string>
+---@return vim.lsp.rpc.PublicClient
+function M.start_server(command, dispatchers, config, env)
+  return vim.lsp.rpc.start(command, dispatchers, {
+    cwd = config.cmd_cwd or config.root_dir,
+    detached = config.detached,
+    env = env,
+  })
+end
+
 ---@param lsp_name string
 local function apply_lsp_config(lsp_name)
   local config = recorded_configs[lsp_name]
