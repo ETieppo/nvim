@@ -1,3 +1,11 @@
+local os_mod = require 'deps.sys'
+
+---@class ProjectBuildProps
+---@field cmd string
+---@field args string[]
+---@field manifest string
+---@field executable_pattern string
+
 ---@class DapHelpersModProps
 local M = {}
 
@@ -45,6 +53,30 @@ function M.select_path(paths, prompt)
     function(path) return vim.fn.fnamemodify(path, ':~:.') end
   )
   return selected_path or require('dap').ABORT
+end
+
+---@param project ProjectBuildProps
+---@return fun(): string|table|nil
+function M.create_project_executable_builder(project)
+  return function()
+    local cmd = os_mod.which(project.cmd)
+    local root = vim.fn.getcwd()
+    if
+      not cmd
+      or vim.fn.filereadable(vim.fs.joinpath(root, project.manifest)) == 0
+    then
+      return nil
+    end
+
+    local build = M.run_debug_build { cmd, unpack(project.args) }
+    if build == require('dap').ABORT then return build end
+
+    local executables = {}
+    for path in (build.stdout or ''):gmatch(project.executable_pattern) do
+      table.insert(executables, vim.fs.joinpath(root, path))
+    end
+    return M.select_path(executables, 'Executable: ')
+  end
 end
 
 return M
