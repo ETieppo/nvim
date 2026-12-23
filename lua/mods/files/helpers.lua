@@ -31,13 +31,22 @@ end
 
 ---@param prompt string
 ---@param on_confirm fun(source_path: string, path: string)
-function M.prompt_destination_for_current_file(prompt, on_confirm)
+---@param default? string
+---@param cursor_column? integer
+function M.prompt_destination_for_current_file(
+  prompt,
+  on_confirm,
+  default,
+  cursor_column
+)
   local source_path = vim.fn.expand '%:p'
-  local default = os_mod.normalize_os_path(source_path)
-  local cursor_column = #default - #vim.fn.expand '%:t'
+  if not default then
+    default = source_path
+    cursor_column = #source_path - #vim.fn.expand '%:t'
+  end
   core_files.prompt_path(
     prompt,
-    default,
+    os_mod.normalize_os_path(default),
     cursor_column,
     function(path) on_confirm(source_path, path) end
   )

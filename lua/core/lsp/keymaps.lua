@@ -1,3 +1,5 @@
+local files = require 'core.files.helpers'
+
 vim.api.nvim_create_autocmd('LspAttach', {
   group = vim.api.nvim_create_augroup('user-lsp-attach', { clear = true }),
   callback = function(event)
@@ -57,7 +59,7 @@ vim.api.nvim_create_autocmd('LspAttach', {
           end
           options.items = unique
           if #unique == 1 then
-            vim.cmd('e ' .. vim.fn.fnameescape(unique[1].filename))
+            files.open_file(unique[1].filename)
             vim.api.nvim_win_set_cursor(
               0,
               { unique[1].lnum, (unique[1].col or 1) - 1 }

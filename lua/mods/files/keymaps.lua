@@ -20,28 +20,28 @@ vim.keymap.set(
 )
 
 vim.keymap.set('n', '<leader>fr', function()
-  local source_path = vim.fn.expand '%:p'
-  local directory = os_mod.normalize_os_path(vim.fn.expand '%:p:h')
   local extension = vim.fn.expand '%:e'
-  local default = directory .. '/' .. '.' .. extension
-  core_files.prompt_path(
+  local default = vim.fn.expand '%:p:h' .. '/.' .. extension
+  helpers.prompt_destination_for_current_file(
     'Rename to: ',
+    helpers.move_file,
     default,
-    #default - #extension - 1,
-    function(path) helpers.move_file(source_path, path) end
+    #default - #extension - 1
   )
 end, { desc = '[F]ile [R]ename' })
 
-vim.keymap.set('n', '<leader>fe', function()
-  local source_path = vim.fn.expand '%:p'
-  local default = os_mod.normalize_os_path(vim.fn.expand '%:p:r') .. '.'
-  core_files.prompt_path(
-    'Rename to: ',
-    default,
-    nil,
-    function(path) helpers.move_file(source_path, path) end
-  )
-end, { desc = '[F]ile [E]xtension' })
+vim.keymap.set(
+  'n',
+  '<leader>fe',
+  function()
+    helpers.prompt_destination_for_current_file(
+      'Rename to: ',
+      helpers.move_file,
+      vim.fn.expand '%:p:r' .. '.'
+    )
+  end,
+  { desc = '[F]ile [E]xtension' }
+)
 
 vim.keymap.set(
   'n',
