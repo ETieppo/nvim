@@ -4,7 +4,8 @@ local os_mod = require 'deps.sys'
 ---@field cmd string
 ---@field args string[]
 ---@field manifest string
----@field executable_pattern string
+---@field executable_pattern? string
+---@field find_executables? fun(cmd: string, root: string): string[]
 
 ---@class DapHelpersModProps
 local M = {}
@@ -71,9 +72,13 @@ function M.create_project_executable_builder(project)
     local build = M.run_debug_build { cmd, unpack(project.args) }
     if build == require('dap').ABORT then return build end
 
-    local executables = {}
-    for path in (build.stdout or ''):gmatch(project.executable_pattern) do
-      table.insert(executables, vim.fs.joinpath(root, path))
+    local executables = project.find_executables
+        and project.find_executables(cmd, root)
+      or {}
+    if project.executable_pattern then
+      for path in (build.stdout or ''):gmatch(project.executable_pattern) do
+        table.insert(executables, vim.fs.joinpath(root, path))
+      end
     end
     return M.select_path(executables, 'Executable: ')
   end

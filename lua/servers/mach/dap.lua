@@ -1,6 +1,5 @@
 local dap = require 'core.dap.registry'
 local dap_helpers = require 'core.dap.helpers'
-local os_mod = require 'deps.sys'
 local storage = require 'utils.storage'
 
 ---@class MachReportRecordProps
@@ -9,17 +8,10 @@ local storage = require 'utils.storage'
 ---@field out? string
 ---@field default? boolean
 
----@return string|table|nil
-local function build_mach_project_executable()
-  local mach = os_mod.which 'mach'
-  local root = vim.fn.getcwd()
-  if not mach or vim.fn.filereadable(root .. '/mach.toml') == 0 then
-    return nil
-  end
-
-  local build = dap_helpers.run_debug_build { mach, 'build', '.' }
-  if build == require('dap').ABORT then return build end
-
+---@param mach string
+---@param root string
+---@return string[]
+local function find_mach_project_executables(mach, root)
   local project = vim
     .system({ mach, 'project', 'info', '.', '--report', 'json' }, { text = true })
     :wait()
@@ -48,7 +40,7 @@ local function build_mach_project_executable()
       table.insert(executables, vim.fs.joinpath(root, artifact.out))
     end
   end
-  return dap_helpers.select_path(executables, 'Executable: ')
+  return executables
 end
 
 dap.record_dap {
@@ -57,7 +49,12 @@ dap.record_dap {
     {
       name = 'Debug (mach project)',
       program = dap_helpers.create_program_with_prompt_fallback(
-        build_mach_project_executable
+        dap_helpers.create_project_executable_builder {
+          cmd = 'mach',
+          args = { 'build', '.' },
+          manifest = 'mach.toml',
+          find_executables = find_mach_project_executables,
+        }
       ),
     },
   },
