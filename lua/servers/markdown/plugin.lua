@@ -6,9 +6,10 @@ plugins.record {
   ft = 'markdown',
   dir = vim.uv.fs_stat(LOCAL_REPOSITORY) and LOCAL_REPOSITORY or nil,
   opts = {
-    images = {
+    images = { enabled = true },
+    videos = {
+      frame_rate = 60,
       sound = { enabled = true },
-      enabled = false,
     },
     mods = {
       images = {},
@@ -22,4 +23,8 @@ plugins.record {
       },
     },
   },
+  config = function(_, opts)
+    require('scaled_markdown').setup(opts)
+    require('servers.markdown.images').skip_inlaid()
+  end,
 }

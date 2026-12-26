@@ -1,5 +1,6 @@
 ---@type table<string, string>
 local IMAGES_QUERY_BY_LANGUAGE = {
+  markdown = '',
   markdown_inline = [[
 ((image
   [
