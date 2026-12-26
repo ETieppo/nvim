@@ -1,6 +1,7 @@
 ---@type LangToolchainProps
 return {
   docs_ignore = true,
+  plugin_docs = { plugin = 'blood', directory = 'docs/guide' },
   deps = {
     { cmd = 'clang', supported_os = { 'linux' } },
     {

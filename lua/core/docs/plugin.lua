@@ -198,12 +198,32 @@ local function resolve_ensure_installed()
   return ensure_installed
 end
 
+---@return table<string, string>
+local function get_plugin_doc_directories()
+  local lazy_plugins = require('lazy.core.config').plugins
+  ---@type table<string, string>
+  local directories = {}
+  for name, lang in pairs(require('core.toolchain.index').get_langs()) do
+    local plugin_docs = lang.plugin_docs
+    if plugin_docs and lazy_plugins[plugin_docs.plugin] then
+      directories[name] = vim.fs.joinpath(
+        lazy_plugins[plugin_docs.plugin].dir,
+        plugin_docs.directory
+      )
+    end
+  end
+  return directories
+end
+
 ---@param steps Picker.Step[]
 local function pick_buffer_doc(steps)
   local filetype = vim.bo.filetype
   local toolchain_index = require 'core.toolchain.index'
   local langs = toolchain_index.get_langs()
-  local installed_docs = require('devdocs').GetInstalledDocs()
+  local available_docs = vim.list_extend(
+    vim.tbl_keys(get_plugin_doc_directories()),
+    require('devdocs').GetInstalledDocs()
+  )
   ---@type table<string, boolean>
   local doc_names = { [filetype] = true }
   for _, name in ipairs(toolchain_index.get_langs_by_filetype()[filetype] or {}) do
@@ -215,30 +235,46 @@ local function pick_buffer_doc(steps)
   end
   local buffer_docs = vim.tbl_filter(
     function(doc) return doc_names[get_doc_base_name(doc)] == true end,
-    installed_docs
+    available_docs
   )
   require('core.telescope.picker'):find {
     prompt = 'Select Language',
-    items = #buffer_docs > 0 and buffer_docs or installed_docs,
+    items = #buffer_docs > 0 and buffer_docs or available_docs,
     should_select_single = true,
     steps = steps,
   }
 end
 
-local function search_doc()
+---@async
+---@param doc string
+---@return string|nil path
+local function open_doc(doc)
   local picker = require 'core.telescope.picker'
-  pick_buffer_doc {
-    doc_sections,
-    picker.find,
-    section_entries,
-    picker.find,
-    open_doc_entry,
-  }
+  local plugin_doc_directory = get_plugin_doc_directories()[doc]
+  if plugin_doc_directory then
+    return picker:readonly {
+      prompt = ('Docs (%s)'):format(doc),
+      cwd = plugin_doc_directory,
+    }
+  end
+
+  local sections = doc_sections(doc)
+  if not sections then return nil end
+  sections.steps = { section_entries, picker.find, open_doc_entry }
+  return picker:find(sections)
 end
+
+---@param doc string
+---@return string
+local function get_doc_directory(doc)
+  return get_plugin_doc_directories()[doc] or require('devdocs').GetDocDir(doc)
+end
+
+local function search_doc() pick_buffer_doc { open_doc } end
 
 local function grep_doc()
   local picker = require 'core.telescope.picker'
-  pick_buffer_doc { require('devdocs').GetDocDir, picker.grep, picker.readonly }
+  pick_buffer_doc { get_doc_directory, picker.grep, picker.readonly }
 end
 
 plugins.record {

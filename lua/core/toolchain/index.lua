@@ -2,6 +2,10 @@ local storage = require 'utils.storage'
 local plugins = require 'deps.plugins'
 local helpers = require 'utils.helpers'
 
+---@class PluginDocsProps
+---@field plugin string
+---@field directory string
+
 ---@class LangToolchainProps
 ---@field toolchain? boolean
 ---@field short? string
@@ -15,6 +19,7 @@ local helpers = require 'utils.helpers'
 ---@field treesitter_filetypes? string[]
 ---@field doc? string|string[]
 ---@field docs_ignore? boolean
+---@field plugin_docs? PluginDocsProps
 ---@field filetype_rules? vim.filetype.add.filetypes
 
 ---@class LangIndexEntryProps : LangToolchainProps
