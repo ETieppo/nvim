@@ -1,12 +1,17 @@
 local plugins = require 'deps.plugins'
+local LOCAL_REPOSITORY = vim.fs.normalize '~/scaled_markdown.nvim'
 
 plugins.record {
   'etieppo/scaled_markdown',
   ft = 'markdown',
-  dir = '~/scaled_markdown.nvim/',
+  dir = vim.uv.fs_stat(LOCAL_REPOSITORY) and LOCAL_REPOSITORY or nil,
   opts = {
-    images = { enabled = false },
+    images = {
+      sound = { enabled = true },
+      enabled = false,
+    },
     mods = {
+      images = {},
       heading = {
         typeface = { font = 'Iceland Nerd Font:regular' },
         graphics = { font = 'Iceland Nerd Font:regular' },
@@ -18,4 +23,3 @@ plugins.record {
     },
   },
 }
-
