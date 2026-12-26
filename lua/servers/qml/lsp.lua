@@ -7,7 +7,6 @@ lsp.record_lsp {
       push_to_path = '/usr/lib/qt6/bin',
       os = { linux = 'qt6-languageserver' },
     },
-    { cmd = 'qmlformat', os = { linux = 'qt6-declarative' } },
   },
   cmd = { 'qmlls6' },
   filetypes = { lang_name },
