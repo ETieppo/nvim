@@ -1,4 +1,6 @@
-require('core.treesitter.registry').record_bracket_indents {
+local profile = require 'deps.profile'
+
+local BRACKET_NODE_NAMES = {
   'manifest_item',
   'struct_item',
   'enum_item',
@@ -15,3 +17,10 @@ require('core.treesitter.registry').record_bracket_indents {
   'type_parameters',
   'type_arguments',
 }
+local OFFICIAL_INDENTEXPR = "v:lua.require'blood.indent'.get(v:lnum)"
+
+if profile.is_min_profile() then
+  require('core.treesitter.registry').record_bracket_indents(BRACKET_NODE_NAMES)
+else
+  require('core.buffer.helpers').apply_lang_indentexpr(OFFICIAL_INDENTEXPR)
+end
