@@ -5,9 +5,15 @@ local SERVER_COMMAND = 'superbol-free'
 local OPAM_SWITCH = 'superbol-studio'
 local OCAML_VERSION = '4.14.2'
 local BUILT_BINARY_DIR = '_build/install/default/bin'
+local STORAGE_DIR = vim.fs.joinpath(vim.fn.stdpath 'cache', 'superbol')
 
 lsp.record_lsp {
-  cmd = { SERVER_COMMAND, 'lsp' },
+  cmd = {
+    SERVER_COMMAND,
+    'lsp',
+    '--force-syntax-diagnostics',
+    '--storage-directory=' .. STORAGE_DIR,
+  },
   filetypes = { 'cobol' },
   root_markers = { 'superbol.toml', '.git' },
   deps = {
