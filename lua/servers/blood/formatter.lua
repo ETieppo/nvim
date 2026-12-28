@@ -2,15 +2,18 @@ local fmt = require 'core.formatter.registry'
 
 -- TODO: replace by official at release
 fmt.record_fmt {
-  formatter = 'bloodfmt',
+  formatter = 'blood_fmt',
   deps = {
     {
-      install_command = 'curl -fsSL https://raw.githubusercontent.com/devalade/bloodfmt/main/install.sh | sh',
+      archive = {
+        url = 'https://github.com/anis-dr/blood/archive/refs/heads/feat/blood-fmt.tar.gz',
+        build_command = 'cd blood-feat-blood-fmt && blood build blood.drive.main -o "$HOME/.local/bin/blood_fmt"',
+      },
     },
   },
   config = {
-    command = 'bloodfmt',
-    args = {},
+    command = 'blood_fmt',
+    args = { 'fmt', '--stdin-filepath', '$FILENAME', '-' },
     stdin = true,
   },
 }
