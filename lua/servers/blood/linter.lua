@@ -33,6 +33,7 @@ local function parse_blood_lint_output(output, buffer)
 
   ---@type vim.Diagnostic[]
   local diagnostics = {}
+
   for _, finding in ipairs(report and report.findings or {}) do
     local span = finding.span
     if span and vim.endswith(buffer_path, '/' .. span.file) then
@@ -49,6 +50,7 @@ local function parse_blood_lint_output(output, buffer)
       })
     end
   end
+
   return diagnostics
 end
 

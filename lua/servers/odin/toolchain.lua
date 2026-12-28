@@ -1,4 +1,6 @@
 ---@type LangToolchainProps
 return {
-  deps = { { cmd = 'odin' } },
+  deps = {
+    { cmd = 'odin' },
+  },
 }

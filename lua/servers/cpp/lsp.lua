@@ -2,7 +2,12 @@ local lsp = require 'core.lsp.registry'
 local toolchain = require 'servers.cpp.toolchain'
 
 lsp.record_lsp {
-  deps = { { install_command = 'llvm', os = { linux = 'clang' } } },
+  deps = {
+    {
+      install_command = 'llvm',
+      os = { linux = 'clang' },
+    },
+  },
   cmd = {
     'clangd',
     '--background-index',

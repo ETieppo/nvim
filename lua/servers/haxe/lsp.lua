@@ -1,16 +1,15 @@
 local lsp = require 'core.lsp.registry'
 
-local SERVER_SCRIPT = vim.fs.joinpath(
-  vim.fn.stdpath 'data',
-  'haxe_language_server',
-  'server.js'
-)
+local SERVER_SCRIPT =
+  vim.fs.joinpath(vim.fn.stdpath 'data', 'haxe_language_server', 'server.js')
 
 lsp.record_lsp {
   cmd = { 'bun', SERVER_SCRIPT },
   filetypes = { 'haxe' },
   root_markers = { 'build.hxml', 'haxelib.json', '.git' },
-  init_options = { displayArguments = { 'build.hxml' } },
+  init_options = {
+    displayArguments = { 'build.hxml' },
+  },
   deps = {
     {
       cmd = 'haxe-language-server',

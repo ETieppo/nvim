@@ -13,6 +13,11 @@ fmt.record_fmt {
   config = {
     command = 'oxfmt',
     stdin = true,
-    args = { '--config', OXFMT_CONFIG_PATH, '--stdin-filepath', '$FILENAME' },
+    args = {
+      '--config',
+      OXFMT_CONFIG_PATH,
+      '--stdin-filepath',
+      '$FILENAME',
+    },
   },
 }

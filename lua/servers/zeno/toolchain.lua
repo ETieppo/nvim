@@ -6,7 +6,9 @@ return {
     {
       cmd = 'zeno',
       os = {
-        unix = 'curl -fsSL https://github.com/zeno-src/zeno-lang/releases/latest/download/install.sh | sh',
+        unix = 'curl -fsSL '
+          .. 'https://github.com/zeno-src/zeno-lang/releases/latest/download/install.sh '
+          .. '| sh',
       },
     },
   },

@@ -2,6 +2,10 @@
 return {
   deps = {
     { cmd = 'nim' },
-    { cmd = 'nimble', depends_on = 'nim', os = { macos = 'nim' } },
+    {
+      cmd = 'nimble',
+      depends_on = 'nim',
+      os = { macos = 'nim' },
+    },
   },
 }

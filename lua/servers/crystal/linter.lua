@@ -3,7 +3,9 @@ require('core.linter.registry').record_linter {
   deps = {
     {
       os = {
-        macos = 'brew tap crystal-ameba/ameba && brew trust --formula crystal-ameba/ameba/ameba && brew install crystal-ameba/ameba/ameba',
+        macos = 'brew tap crystal-ameba/ameba && brew trust --formula '
+          .. 'crystal-ameba/ameba/ameba && brew install '
+          .. 'crystal-ameba/ameba/ameba',
       },
     },
   },

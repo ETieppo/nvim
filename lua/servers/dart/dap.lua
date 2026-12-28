@@ -22,6 +22,9 @@ dap.record_dap {
       name = 'Launch Flutter app',
       program = '${workspaceFolder}/lib/main.dart',
     },
-    { name = 'Attach to Flutter app', request = 'attach' },
+    {
+      name = 'Attach to Flutter app',
+      request = 'attach',
+    },
   },
 }

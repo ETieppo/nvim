@@ -17,6 +17,7 @@ local function find_sdk_lsp_server(root)
     local path = vim.fn.glob(vim.fs.joinpath(root, pattern), true, true)[1]
     if path then return path end
   end
+
   return LSP_SERVER
 end
 

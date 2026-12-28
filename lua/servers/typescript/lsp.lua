@@ -19,6 +19,7 @@ local function refresh_closed_file_errors(client)
   if not client.root_dir then return end
 
   local namespace = vim.lsp.diagnostic.get_namespace(client.id)
+
   if client:is_stopped() then return vim.diagnostic.reset(namespace) end
 
   vim.system(
@@ -26,7 +27,10 @@ local function refresh_closed_file_errors(client)
       { '--files', '--glob', SCRIPT_FILES_GLOB },
       EXCLUDED_GLOBS
     ),
-    { cwd = client.root_dir, text = true },
+    {
+      cwd = client.root_dir,
+      text = true,
+    },
     vim.schedule_wrap(
       ---@param listing vim.SystemCompleted
       function(listing)
@@ -44,10 +48,13 @@ local function refresh_closed_file_errors(client)
         do
           local path = vim.fs.joinpath(client.root_dir, file)
           local uri = vim.uri_from_fname(path)
+
           if vim.fn.bufloaded(path) == 0 then
             client.rpc.request(
               'textDocument/diagnostic',
-              { textDocument = { uri = uri } },
+              {
+                textDocument = { uri = uri },
+              },
               ---@param report? lsp.DocumentDiagnosticReport
               function(_, report)
                 if not report or not report.items then return end
@@ -84,8 +91,8 @@ local function is_template_literal_content(buffer, position, encoding)
     position.line + 1,
     false
   )[1] or ''
-  local column =
-    vim.str_byteindex(line, encoding, position.character, false)
+  local column = vim.str_byteindex(line, encoding, position.character, false)
+
   return line:sub(column, column) == '`'
 end
 
@@ -109,12 +116,15 @@ local function highlight_symbol_under_cursor(error, highlights, context)
     return highlight(error, highlights, context)
   end
 
-  local angular =
-    vim.lsp.get_clients({ bufnr = buffer, name = ANGULAR_LSP })[1]
+  local angular = vim.lsp.get_clients({
+    bufnr = buffer,
+    name = ANGULAR_LSP,
+  })[1]
   if not angular or vim.api.nvim_get_current_buf() ~= buffer then return end
 
   local cursor = vim.api.nvim_win_get_cursor(0)
   local params = vim.lsp.util.make_position_params(0, angular.offset_encoding)
+
   angular:request(
     'textDocument/references',
     vim.tbl_extend('error', params, {
@@ -128,6 +138,7 @@ local function highlight_symbol_under_cursor(error, highlights, context)
       then
         return
       end
+
       highlight(
         nil,
         vim.tbl_filter(
@@ -152,7 +163,9 @@ local function highlight_symbol_under_cursor(error, highlights, context)
 end
 
 lsp.record_lsp {
-  deps = { { install_command = 'bun i -g typescript' } },
+  deps = {
+    { install_command = 'bun i -g typescript' },
+  },
   cmd = { 'tsc', '--lsp', '--stdio' },
   filetypes = toolchain.SCRIPT_FILETYPES,
   root_markers = {
@@ -171,13 +184,18 @@ lsp.record_lsp {
       'typescript-closed-file-errors',
       { clear = false }
     )
+
     vim.diagnostic.reset(vim.lsp.diagnostic.get_namespace(client.id), buffer)
-    vim.api.nvim_clear_autocmds { group = group, buffer = buffer }
+    vim.api.nvim_clear_autocmds {
+      group = group,
+      buffer = buffer,
+    }
     vim.api.nvim_create_autocmd({ 'BufWritePost', 'LspDetach' }, {
       group = group,
       buffer = buffer,
       callback = function(event)
         if event.data and event.data.client_id ~= client.id then return end
+
         local pending_refresh = pending_refreshes[client.id]
         if pending_refresh then uv_handle.close(pending_refresh) end
         pending_refreshes[client.id] = vim.defer_fn(
@@ -191,7 +209,12 @@ lsp.record_lsp {
 
 lsp.record_lsp {
   name = 'oxlint',
-  deps = { { depends_on = 'bun', install_command = 'bun i -g oxlint' } },
+  deps = {
+    {
+      depends_on = 'bun',
+      install_command = 'bun i -g oxlint',
+    },
+  },
   cmd = { 'oxlint', '--lsp' },
   filetypes = toolchain.SCRIPT_FILETYPES,
   root_markers = {
@@ -248,7 +271,11 @@ lsp.record_lsp {
     local enable_tag_renaming = vim.lsp.linked_editing_range.enable
     local group =
       vim.api.nvim_create_augroup('html-tag-renaming', { clear = false })
-    vim.api.nvim_clear_autocmds { group = group, buffer = buffer }
+
+    vim.api.nvim_clear_autocmds {
+      group = group,
+      buffer = buffer,
+    }
     vim.api.nvim_create_autocmd('TextChanged', {
       desc = 'Forget the tag pair so only insert mode edits are mirrored',
       group = group,
@@ -275,6 +302,7 @@ lsp.record_lsp {
     local executable = vim.fn.exepath(ANGULAR_SERVER)
     local probe_location =
       vim.fs.dirname(vim.uv.fs_realpath(executable) or executable)
+
     return lsp.start_server(
       {
         ANGULAR_SERVER,
@@ -300,7 +328,10 @@ lsp.record_lsp {
       'n',
       'grn',
       function() vim.lsp.buf.rename(nil, { name = client.name }) end,
-      { buffer = buffer, desc = 'LSP: Re[n]ame' }
+      {
+        buffer = buffer,
+        desc = 'LSP: Re[n]ame',
+      }
     )
   end,
 }

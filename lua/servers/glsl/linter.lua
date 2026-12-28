@@ -55,6 +55,7 @@ local function current_buffer_declares_version()
   for _, line in ipairs(vim.api.nvim_buf_get_lines(0, 0, -1, false)) do
     if line:match '^%s*#version' then return true end
   end
+
   return false
 end
 
@@ -75,6 +76,7 @@ end
 local function parse_glslang_output(output)
   ---@type vim.Diagnostic[]
   local diagnostics = {}
+
   for severity, line_number, message in output:gmatch(GLSLANG_MESSAGE_PATTERN) do
     if not message:find(GLSLANG_TERMINATION_MESSAGE, 1, true) then
       table.insert(diagnostics, {
@@ -86,12 +88,18 @@ local function parse_glslang_output(output)
       })
     end
   end
+
   return diagnostics
 end
 
 lint.record_linter {
   linter = GLSLANG_LINTER_NAME,
-  deps = { { cmd = 'glslangValidator', install_command = 'glslang' } },
+  deps = {
+    {
+      cmd = 'glslangValidator',
+      install_command = 'glslang',
+    },
+  },
   config = {
     name = GLSLANG_LINTER_NAME,
     cmd = 'sh',

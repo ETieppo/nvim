@@ -4,7 +4,12 @@ local toolchain = require 'servers.ocaml.toolchain'
 lsp.record_lsp {
   cmd = { 'ocamllsp' },
   filetypes = toolchain.filetypes,
-  root_markers = { 'dune-project', 'dune-workspace', 'esy.json', '.git' },
+  root_markers = {
+    'dune-project',
+    'dune-workspace',
+    'esy.json',
+    '.git',
+  },
   deps = {
     {
       depends_on = 'ocaml',

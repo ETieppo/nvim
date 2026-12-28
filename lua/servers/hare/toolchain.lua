@@ -2,6 +2,9 @@
 return {
   docs_ignore = true,
   deps = {
-    { cmd = 'hare', supported_os = { 'linux' } },
+    {
+      cmd = 'hare',
+      supported_os = { 'linux' },
+    },
   },
 }

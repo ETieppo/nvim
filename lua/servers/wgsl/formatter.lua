@@ -7,7 +7,9 @@ fmt.record_fmt {
   deps = {
     {
       depends_on = 'cargo',
-      install_command = 'cargo install --git https://github.com/wgsl-analyzer/wgsl-analyzer wgslfmt --locked',
+      install_command = 'cargo install --git '
+        .. 'https://github.com/wgsl-analyzer/wgsl-analyzer wgslfmt '
+        .. '--locked',
     },
   },
   config = {

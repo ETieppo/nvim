@@ -4,7 +4,9 @@ local ROOT_MARKER = 'codeterraform-workspace.json'
 return {
   short = 'ct',
   filetypes = { 'python' },
-  deps = { { cmd = 'ruff' } },
+  deps = {
+    { cmd = 'ruff' },
+  },
   treesitter_ignore = true,
   docs_ignore = true,
   ROOT_MARKER = ROOT_MARKER,

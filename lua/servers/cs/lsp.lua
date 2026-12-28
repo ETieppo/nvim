@@ -22,7 +22,8 @@ lsp.record_lsp {
   deps = {
     {
       cmd = 'roslyn-language-server',
-      install_command = 'dotnet tool install --global roslyn-language-server --prerelease',
+      install_command = 'dotnet tool install --global roslyn-language-server '
+        .. '--prerelease',
       push_to_path = '.dotnet/tools',
     },
   },
@@ -45,6 +46,7 @@ lsp.record_lsp {
     ) or vim.fs.root(bufnr, '.git') or vim.fs.dirname(
       vim.api.nvim_buf_get_name(bufnr)
     )
+
     on_dir(root)
   end,
 }

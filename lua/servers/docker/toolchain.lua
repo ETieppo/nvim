@@ -2,5 +2,7 @@
 return {
   filetypes = { 'dockerfile', 'docker' },
   treesitter = 'dockerfile',
-  deps = { { cmd = 'docker' } },
+  deps = {
+    { cmd = 'docker' },
+  },
 }

@@ -7,13 +7,19 @@ fmt.record_fmt {
     {
       archive = {
         url = 'https://github.com/anis-dr/blood/archive/refs/heads/feat/blood-fmt.tar.gz',
-        build_command = 'cd blood-feat-blood-fmt && blood build blood.drive.main -o "$HOME/.local/bin/blood_fmt"',
+        build_command = 'cd blood-feat-blood-fmt && blood build '
+          .. 'blood.drive.main -o "$HOME/.local/bin/blood_fmt"',
       },
     },
   },
   config = {
     command = 'blood_fmt',
-    args = { 'fmt', '--stdin-filepath', '$FILENAME', '-' },
+    args = {
+      'fmt',
+      '--stdin-filepath',
+      '$FILENAME',
+      '-',
+    },
     stdin = true,
   },
 }

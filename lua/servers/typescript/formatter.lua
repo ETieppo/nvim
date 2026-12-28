@@ -6,5 +6,10 @@ require('core.formatter.registry').record_fmt {
     toolchain.SCRIPT_FILETYPES
   ),
   formatter = 'oxfmt',
-  deps = { { depends_on = 'bun', install_command = 'bun i -g oxfmt' } },
+  deps = {
+    {
+      depends_on = 'bun',
+      install_command = 'bun i -g oxfmt',
+    },
+  },
 }

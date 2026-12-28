@@ -1,8 +1,10 @@
 local lsp = require 'core.lsp.registry'
 local toolchain = require 'servers.css.toolchain'
 
-local STYLESHEET_SETTINGS =
-  { validate = true, lint = { unknownAtRules = 'ignore' } }
+local STYLESHEET_SETTINGS = {
+  validate = true,
+  lint = { unknownAtRules = 'ignore' },
+}
 
 lsp.record_lsp {
   cmd = { 'vscode-css-language-server', '--stdio' },

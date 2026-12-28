@@ -5,7 +5,9 @@ fmt.record_fmt {
   deps = {
     {
       depends_on = 'blood',
-      install_command = 'curl -fsSL https://raw.githubusercontent.com/etieppo/qmlfmt/master/install.sh | sh',
+      install_command = 'curl -fsSL '
+        .. 'https://raw.githubusercontent.com/etieppo/qmlfmt/master/install.sh '
+        .. '| sh',
     },
   },
   config = {

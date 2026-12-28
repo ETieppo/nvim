@@ -27,7 +27,9 @@ dap.record_dap {
   adapter = {
     name = 'delve',
     cmd = 'dlv',
-    deps = { { install_command = 'delve' } },
+    deps = {
+      { install_command = 'delve' },
+    },
     ---@param path string
     ---@return dap.Adapter
     build = function(path)
@@ -48,6 +50,10 @@ dap.record_dap {
         select_main_package
       ),
     },
-    { name = 'Debug test', mode = 'test', program = '${fileDirname}' },
+    {
+      name = 'Debug test',
+      mode = 'test',
+      program = '${fileDirname}',
+    },
   },
 }

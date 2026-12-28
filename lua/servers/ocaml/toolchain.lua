@@ -6,11 +6,10 @@ local DEFAULT_SWITCH = 'default'
 local function opam_switch_create(switch, compiler)
   return table.concat({
     '{ [ -d "$HOME/.opam" ] || opam init -y --bare --no-setup; }',
-    ('{ opam switch list --short | grep -qx %s || opam switch create %s %s -y; }'):format(
-      switch,
-      switch,
-      compiler
-    ),
+    (
+      '{ opam switch list --short | grep -qx %s || opam switch create '
+      .. '%s %s -y; }'
+    ):format(switch, switch, compiler),
   }, ' && ')
 end
 

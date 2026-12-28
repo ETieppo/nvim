@@ -2,7 +2,11 @@ local lsp = require 'core.lsp.registry'
 local lang_name = require('utils.helpers').get_this_directory_name()
 
 lsp.record_lsp {
-  deps = { { os = { unix = 'pyright' } } },
+  deps = {
+    {
+      os = { unix = 'pyright' },
+    },
+  },
   cmd = { 'pyright-langserver', '--stdio' },
   filetypes = { lang_name },
   root_dir = function(bufnr, on_dir)

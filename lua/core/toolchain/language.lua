@@ -19,13 +19,20 @@ local LangDepsResolutionDto = require('deps.dtos').LangDepsResolutionDto
 local M = {}
 
 ---@type table<string, boolean>
-local DEP_IDENTITY_FIELDS = { cmd = true, lang = true }
+local DEP_IDENTITY_FIELDS = {
+  cmd = true,
+  lang = true,
+}
 
 ---@type table<string, boolean>
 local warned_langs = {}
 
-local DEPS_OWNER_REGISTRIES =
-  { lsp_registry, dap_registry, linter_registry, formatter_registry }
+local DEPS_OWNER_REGISTRIES = {
+  lsp_registry,
+  dap_registry,
+  linter_registry,
+  formatter_registry,
+}
 
 ---@param dep DepProps
 ---@return boolean
@@ -33,6 +40,7 @@ local function is_bare(dep)
   for field in pairs(dep) do
     if not DEP_IDENTITY_FIELDS[field] then return false end
   end
+
   return true
 end
 
@@ -40,9 +48,11 @@ end
 ---@return DepProps[]
 local function get_all_lang_deps(lang)
   local deps = vim.list_slice(lang.deps)
+
   for _, registry in ipairs(DEPS_OWNER_REGISTRIES) do
     vim.list_extend(deps, registry.get_deps(lang.lang))
   end
+
   return deps
 end
 
@@ -51,6 +61,7 @@ end
 local function find_deps_up_to_cmd(cmd)
   ---@type DepProps[]|nil
   local bare_match = nil
+
   for _, lang in pairs(lang_registry.get_langs()) do
     for index, dep in ipairs(get_all_lang_deps(lang)) do
       if dep.cmd == cmd then
@@ -61,6 +72,7 @@ local function find_deps_up_to_cmd(cmd)
       end
     end
   end
+
   return bare_match
 end
 
@@ -105,6 +117,7 @@ local function collect_deps(references, includes_tool_deps, deps, collector)
 
     if not collector.visited_references[reference] then
       collector.visited_references[reference] = true
+
       local referenced_deps =
         find_referenced_deps(reference, includes_tool_deps)
       if referenced_deps then
@@ -147,7 +160,10 @@ function M.resolve_lang_deps(lang)
     function(dep)
       local required_versions = collector.required_versions[dep.cmd]
       if not required_versions then return dep end
-      local versioned_dep = deps_mod.add_required_versions(dep, required_versions)
+
+      local versioned_dep =
+        deps_mod.add_required_versions(dep, required_versions)
+
       deps_mod.add_to_session_path({ versioned_dep }, true)
       return versioned_dep
     end,
@@ -169,6 +185,7 @@ end
 ---@param name_or_short string
 function M.install_lang_deps(name_or_short)
   require('core.toolchain.index').load_all_langs()
+
   local lang = lang_registry.find_lang(name_or_short)
   if not lang then
     vim.notify(
@@ -179,14 +196,12 @@ function M.install_lang_deps(name_or_short)
   end
 
   local resolution = M.resolve_lang_deps(lang)
+
   notify_unresolved_references(resolution)
-  deps_mod.install(
-    resolution.deps,
-    function()
-      test_registry.enable_lang_test_adapters(lang.lang)
-      lsp_registry.enable_lang_lsps(lang.lsps)
-    end
-  )
+  deps_mod.install(resolution.deps, function()
+    test_registry.enable_lang_test_adapters(lang.lang)
+    lsp_registry.enable_lang_lsps(lang.lsps)
+  end)
 end
 
 ---@param filetype string
@@ -197,6 +212,7 @@ function M.warn_missing_lang_deps(filetype, buffer)
       warned_langs[lang.lang] = true
 
       local resolution = M.resolve_lang_deps(lang)
+
       deps_command.notify_missing_deps {
         title = 'Lang',
         subject = lang.lang,

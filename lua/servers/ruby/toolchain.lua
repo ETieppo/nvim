@@ -10,7 +10,8 @@ return {
       min_version = '3',
       push_to_path = '.rbenv/shims',
       os = {
-        unix = 'rbenv install -s ruby && rbenv global "$(ruby-build --resolve ruby)"',
+        unix = 'rbenv install -s ruby && rbenv global "$(ruby-build '
+          .. '--resolve ruby)"',
       },
     },
   },

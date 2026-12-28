@@ -5,7 +5,10 @@ return {
     {
       cmd = 'ghcup',
       os = {
-        unix = 'curl --proto =https --tlsv1.2 -sSf https://get-ghcup.haskell.org | BOOTSTRAP_HASKELL_NONINTERACTIVE=1 BOOTSTRAP_HASKELL_MINIMAL=1 sh',
+        unix = 'curl --proto =https --tlsv1.2 -sSf '
+          .. 'https://get-ghcup.haskell.org | '
+          .. 'BOOTSTRAP_HASKELL_NONINTERACTIVE=1 '
+          .. 'BOOTSTRAP_HASKELL_MINIMAL=1 sh',
       },
       push_to_path = '.ghcup/bin',
     },

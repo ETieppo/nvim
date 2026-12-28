@@ -10,10 +10,18 @@ dap.record_dap {
         release = {
           repo = 'xdebug/vscode-php-debug',
           asset_pattern = 'php-debug-[^"]+\\.vsix',
-          wrapper = { runtime = 'bun', entry = 'extension/out/phpDebug.js' },
+          wrapper = {
+            runtime = 'bun',
+            entry = 'extension/out/phpDebug.js',
+          },
         },
       },
     },
   },
-  configurations = { { name = 'Listen for Xdebug', port = 9003 } },
+  configurations = {
+    {
+      name = 'Listen for Xdebug',
+      port = 9003,
+    },
+  },
 }

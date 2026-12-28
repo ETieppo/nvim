@@ -12,6 +12,7 @@ lsp.record_lsp {
       upward = true,
       limit = math.huge,
     })
+
     on_dir(vim.fs.dirname(manifests[#manifests]))
   end,
 }

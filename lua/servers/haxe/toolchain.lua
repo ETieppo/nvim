@@ -1,5 +1,7 @@
 ---@type LangToolchainProps
 return {
   treesitter_ignore = true,
-  deps = { { cmd = 'haxe' } },
+  deps = {
+    { cmd = 'haxe' },
+  },
 }

@@ -6,8 +6,12 @@ return {
     {
       cmd = 'kfvm',
       os = {
-        unix = 'curl -fsSL https://raw.githubusercontent.com/KofLang/Kof4j/lab/tooling/kfvm/install.sh | sh',
-        windows = 'irm https://raw.githubusercontent.com/KofLang/Kof4j/lab/tooling/kfvm/install.ps1 | iex',
+        unix = 'curl -fsSL '
+          .. 'https://raw.githubusercontent.com/KofLang/Kof4j/lab/tooling/kfvm/install.sh '
+          .. '| sh',
+        windows = 'irm '
+          .. 'https://raw.githubusercontent.com/KofLang/Kof4j/lab/tooling/kfvm/install.ps1 '
+          .. '| iex',
       },
     },
     {

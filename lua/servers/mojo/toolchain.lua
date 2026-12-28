@@ -2,5 +2,7 @@
 return {
   docs_ignore = true,
   treesitter_ignore = true,
-  deps = { { cmd = 'pixi' } },
+  deps = {
+    { cmd = 'pixi' },
+  },
 }

@@ -1,2 +1,5 @@
 ---@type LangToolchainProps
-return { toolchain = false, treesitter = { 'vim' } }
+return {
+  toolchain = false,
+  treesitter = { 'vim' },
+}

@@ -1,2 +1,6 @@
 ---@type LangToolchainProps
-return { deps = { { cmd = 'lua' } } }
+return {
+  deps = {
+    { cmd = 'lua' },
+  },
+}

@@ -1,5 +1,10 @@
 ---@type LangToolchainProps
 return {
   filetypes = { 'r', 'rmd' },
-  deps = { { cmd = 'R', install_command = 'r' } },
+  deps = {
+    {
+      cmd = 'R',
+      install_command = 'r',
+    },
+  },
 }

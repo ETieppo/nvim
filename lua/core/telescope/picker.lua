@@ -43,9 +43,7 @@ end
 
 ---@param prompt string
 ---@return { prompt: string }
-function M.fold_prompt_case(prompt)
-  return { prompt = vim.fn.tolower(prompt) }
-end
+function M.fold_prompt_case(prompt) return { prompt = vim.fn.tolower(prompt) } end
 
 ---@param source Picker.Source
 ---@return any[]
@@ -62,7 +60,12 @@ local function create_entry(source, item)
   local label = (source.format or tostring)(item)
   local display = source.display and function() return source.display(item) end
     or label
-  return { value = item, display = display, ordinal = vim.fn.tolower(label) }
+
+  return {
+    value = item,
+    display = display,
+    ordinal = vim.fn.tolower(label),
+  }
 end
 
 ---@async
@@ -70,15 +73,18 @@ end
 ---@return any item
 local function pick_item(source)
   local prompt = source.prompt or 'Select'
+
   if #source.items == 0 then
     vim.notify.warn(('No items found for %s'):format(prompt))
     return nil
   end
+
   if source.should_select_single and #source.items == 1 then
     return source.items[1]
   end
 
   local items = prepare_items(source)
+
   return async.await(function(resolve)
     local actions = require 'telescope.actions'
     local item_picker = require('telescope.pickers').new({}, {
@@ -100,6 +106,7 @@ local function pick_item(source)
         return true
       end,
     })
+
     item_picker:find()
   end)
 end
@@ -144,6 +151,7 @@ local function run_steps(selection, steps)
     if selection == nil then return nil end
     selection = step(selection)
   end
+
   return selection
 end
 
@@ -169,6 +177,7 @@ end
 ---@return string|nil path
 local function readonly(target)
   local path = target
+
   if type(target) == 'table' then path = find(target) end
   if not path then return nil end
 

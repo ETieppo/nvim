@@ -35,7 +35,10 @@ local helpers = require 'utils.helpers'
 ---@field toolchain string
 ---@field version? string
 
----@alias DependsOnReferencesProps string|DependsOnProps|(string|DependsOnProps)[]
+---@alias DependsOnReferencesProps
+---| string
+---| DependsOnProps
+---| (string|DependsOnProps)[]
 
 ---@class DepProps
 ---@field cmd string
@@ -84,7 +87,9 @@ local BINARY_INSTALL_TEMPLATE =
   'mkdir -p "$HOME/.local/bin" && install -m 755 %s/%s "$HOME/.local/bin"'
 local ARCHIVE_DOWNLOAD_STEPS = {
   'curl -fsSL -o "$temporary_dir/archive" "$url"',
-  'case "$url" in *.tar.gz|*.tgz) tar -xzf "$temporary_dir/archive" -C "$dir" ;; *) unzip -q "$temporary_dir/archive" -d "$dir" ;; esac',
+  'case "$url" in *.tar.gz|*.tgz) tar -xzf "$temporary_dir/archive" '
+    .. '-C "$dir" ;; *) unzip -q "$temporary_dir/archive" -d "$dir" ;; '
+    .. 'esac',
 }
 local RELEASE_DOWNLOAD_STEPS = vim.list_extend({
   'test -n "$url"',
@@ -108,6 +113,7 @@ end
 ---@return InstallEnvironmentProps
 local function get_live_environment()
   local os_name = os_mod.get_name()
+
   return {
     os_name = os_name,
     package_manager = require('deps.package_manager').detect(
@@ -161,6 +167,7 @@ local function find_version(dep, environment)
     local version = output and vim.version.parse(output, { strict = false })
     if version then return version end
   end
+
   return nil
 end
 
@@ -175,11 +182,13 @@ end
 local function bump_last_written_part(written_version)
   ---@type integer[]
   local written_parts = {}
+
   for _, part in ipairs(vim.split(written_version, '.', { plain = true })) do
     local number = tonumber(part)
     if not number or #written_parts == VERSION_PART_COUNT then break end
     table.insert(written_parts, number)
   end
+
   if #written_parts == 0 then return written_version end
 
   written_parts[#written_parts] = written_parts[#written_parts] + 1
@@ -192,18 +201,22 @@ local function expand_version_spec(spec)
   if spec:find(HYPHEN_VERSION_RANGE_PATTERN) then return { spec } end
 
   local glued_spec = spec:gsub(SPACED_VERSION_OPERATOR_PATTERN, '%1')
+
   return vim.tbl_map(
     ---@param token string
     ---@return string
     function(token)
       local operator, written_version = token:match(VERSION_OPERATOR_PATTERN)
       if operator == '=' or operator == '==' then return written_version end
+
       if operator == '<=' then
         return '<' .. bump_last_written_part(written_version)
       end
+
       if operator == '>' then
         return '>=' .. bump_last_written_part(written_version)
       end
+
       return token
     end,
     vim.split(vim.trim(glued_spec), '%s+')
@@ -231,14 +244,13 @@ local function fill_major_version_placeholder(text, dep)
       return range and math.max(highest, range.from.major) or highest
     end
   )
+
   return (
     text:gsub(
       MAJOR_VERSION_PLACEHOLDER_PATTERN,
       ---@param prefix string
       ---@return string
-      function(prefix)
-        return pinned_major > 0 and prefix .. pinned_major or ''
-      end
+      function(prefix) return pinned_major > 0 and prefix .. pinned_major or '' end
     )
   )
 end
@@ -256,9 +268,11 @@ end
 ---@return string[]
 function M.get_required_versions(dep)
   local required_versions = get_declared_versions(dep)
+
   if dep.min_version then
     table.insert(required_versions, '>=' .. dep.min_version)
   end
+
   return required_versions
 end
 
@@ -267,10 +281,12 @@ end
 ---@return boolean
 local function is_installed(dep, environment)
   if not is_present(dep, environment) then return false end
+
   local required_versions = M.get_required_versions(dep)
   if #required_versions == 0 then return true end
 
   local version = find_version(dep, environment)
+
   return version ~= nil
     and vim.iter(expand_version_specs(required_versions)):all(
       ---@param spec string
@@ -344,15 +360,18 @@ end
 local function build_release_command(cmd, release)
   local steps = {
     ("dir='%s'"):format(get_release_dir(cmd)),
-    ("url=$(curl -fsSL https://api.github.com/repos/%s/releases/latest | grep -oE 'https://[^\"]+%s' | head -n 1)"):format(
-      release.repo,
-      release.asset_pattern
-    ),
+    (
+      'url=$(curl -fsSL '
+      .. 'https://api.github.com/repos/%s/releases/latest | grep -oE '
+      .. "'https://[^\"]+%s' | head -n 1)"
+    ):format(release.repo, release.asset_pattern),
   }
+
   vim.list_extend(steps, RELEASE_DOWNLOAD_STEPS)
 
   if release.wrapper then
     local wrapper_path = '"$dir/bin/' .. cmd .. '"'
+
     vim.list_extend(steps, {
       'mkdir -p "$dir/bin"',
       ('printf \'#!/bin/sh\\nexec %s "%%s" "$@"\\n\' "$dir/%s" > %s'):format(
@@ -402,6 +421,7 @@ local function select_instruction(dep, environment)
     if dep.git then return build_git_command(dep.cmd, dep.git) end
     if dep.archive then return build_archive_command(dep.cmd, dep.archive) end
   end
+
   return dep.install_command or dep.cmd
 end
 
@@ -442,6 +462,7 @@ end
 ---@return DepProps[]
 function M.find_missing(deps, environment)
   local active_environment = environment or get_live_environment()
+
   return vim.tbl_filter(
     ---@param dep DepProps
     ---@return boolean
@@ -463,6 +484,7 @@ function M.add_to_session_path(deps, moves_to_front)
     if path then
       os_mod.add_to_path(os_mod.expand_home_path(path), moves_to_front)
     end
+
     if dep.release then
       os_mod.add_to_path(
         vim.fs.joinpath(
@@ -498,7 +520,9 @@ end
 function M.record_tool_deps(recorded_deps, lang_name, tool_cmd, deps)
   recorded_deps[lang_name] = vim.list_extend(
     recorded_deps[lang_name] or {},
-    M.normalize_deps(lang_name, deps or { {} }, tool_cmd)
+    M.normalize_deps(lang_name, deps or {
+      {},
+    }, tool_cmd)
   )
 end
 
@@ -536,15 +560,19 @@ function M.plan(deps, environment)
     for _, env_line in ipairs(env_lines) do
       exported_entries[env_line] = true
     end
+
     if #env_lines > 0 then
       table.insert(steps, shell:build_rc_append(label, env_lines))
       table.insert(steps, shell:build_rc_source())
     end
+
     if install_command then table.insert(steps, install_command) end
+
     if path_source and exports_path then
       exported_entries[path_source] = true
       table.insert(steps, shell:build_path_export(label, path_source))
     end
+
     if path_source and shell.rc_file and (install_command or exports_path) then
       table.insert(steps, shell:build_rc_source())
     end

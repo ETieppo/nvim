@@ -4,7 +4,10 @@ return {
   deps = {
     {
       cmd = 'gfortran',
-      os = { macos = 'gcc', linux = 'gcc-fortran' },
+      os = {
+        macos = 'gcc',
+        linux = 'gcc-fortran',
+      },
     },
   },
 }

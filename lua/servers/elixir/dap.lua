@@ -4,7 +4,9 @@ dap.record_dap {
   adapter = {
     name = 'mix_task',
     cmd = 'elixir-debug-adapter',
-    deps = { { install_command = 'elixir-ls' } },
+    deps = {
+      { install_command = 'elixir-ls' },
+    },
     configuration_defaults = {
       projectDir = '${workspaceFolder}',
     },

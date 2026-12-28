@@ -20,7 +20,8 @@ lsp.record_lsp {
       depends_on = 'go',
       git = {
         repo = 'IvoRNF/delphi-lsp',
-        build_command = 'go build -o "$HOME/.local/bin/delphi-lsp" ./cmd/delphi-lsp',
+        build_command = 'go build -o "$HOME/.local/bin/delphi-lsp" '
+          .. './cmd/delphi-lsp',
       },
     },
   },

@@ -24,11 +24,10 @@ lsp.record_lsp {
       check_cmd = ("test -f '%s'"):format(SERVER_JAR),
       depends_on = 'java',
       os = {
-        unix = ("curl -fsSL --create-dirs -o '%s' https://github.com/albertocavalcante/gvy/releases/download/v%s/gls-%s.jar"):format(
-          SERVER_JAR,
-          SERVER_VERSION,
-          SERVER_VERSION
-        ),
+        unix = (
+          "curl -fsSL --create-dirs -o '%s' "
+          .. 'https://github.com/albertocavalcante/gvy/releases/download/v%s/gls-%s.jar'
+        ):format(SERVER_JAR, SERVER_VERSION, SERVER_VERSION),
       },
     },
   },

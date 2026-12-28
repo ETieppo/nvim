@@ -8,7 +8,8 @@ return {
     {
       cmd = 'elan',
       os = {
-        unix = 'curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y --no-modify-path',
+        unix = 'curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s '
+          .. '-- -y --no-modify-path',
       },
       push_to_path = ELAN_BIN,
     },

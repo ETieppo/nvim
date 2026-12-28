@@ -15,7 +15,9 @@ lsp.record_lsp {
   deps = {
     {
       os = {
-        unix = 'curl -fsSL https://raw.githubusercontent.com/clojure-lsp/clojure-lsp/master/install | bash -s -- --dir "$HOME/.local/bin"',
+        unix = 'curl -fsSL '
+          .. 'https://raw.githubusercontent.com/clojure-lsp/clojure-lsp/master/install '
+          .. '| bash -s -- --dir "$HOME/.local/bin"',
       },
     },
   },

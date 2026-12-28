@@ -7,7 +7,9 @@ fmt.record_fmt {
   deps = {
     {
       depends_on = 'cargo',
-      install_command = 'cargo install --git https://github.com/integrated-application-development/pasfmt pasfmt --locked',
+      install_command = 'cargo install --git '
+        .. 'https://github.com/integrated-application-development/pasfmt '
+        .. 'pasfmt --locked',
       push_to_path = '.cargo/bin',
     },
   },

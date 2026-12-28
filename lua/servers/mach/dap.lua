@@ -13,11 +13,19 @@ local storage = require 'utils.storage'
 ---@return string[]
 local function find_mach_project_executables(mach, root)
   local project = vim
-    .system({ mach, 'project', 'info', '.', '--report', 'json' }, { text = true })
+    .system({
+      mach,
+      'project',
+      'info',
+      '.',
+      '--report',
+      'json',
+    }, { text = true })
     :wait()
 
   ---@type MachReportRecordProps[]
   local artifacts = {}
+
   for line in vim.gsplit(project.stderr or '', '\n', { trimempty = true }) do
     local report = storage.decode_json(line) --[[@as MachReportRecordProps|nil]]
     if report and report.record == 'artifact' then
@@ -31,6 +39,7 @@ local function find_mach_project_executables(mach, root)
     function(artifact) return artifact.default end
   )
   local executables = {}
+
   for _, artifact in ipairs(artifacts) do
     if
       artifact.kind == 'bin'
@@ -40,6 +49,7 @@ local function find_mach_project_executables(mach, root)
       table.insert(executables, vim.fs.joinpath(root, artifact.out))
     end
   end
+
   return executables
 end
 

@@ -5,7 +5,8 @@ lsp.record_lsp {
   deps = {
     {
       depends_on = 'bun',
-      install_command = 'bun add -g bash-language-server && ln -s "$(which bun)" ~/.bun/bin/node',
+      install_command = 'bun add -g bash-language-server && ln -s '
+        .. '"$(which bun)" ~/.bun/bin/node',
     },
     { cmd = 'shellcheck' },
     { cmd = 'shfmt' },
@@ -17,7 +18,10 @@ lsp.record_lsp {
     bashIde = {
       globPattern = '*@(.sh|.inc|.bash|.command)',
       shellcheckArguments = { '--external-sources' },
-      shfmt = { caseIndent = true, spaceRedirects = true },
+      shfmt = {
+        caseIndent = true,
+        spaceRedirects = true,
+      },
     },
   },
 }

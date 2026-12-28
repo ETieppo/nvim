@@ -17,15 +17,22 @@ local SYNTAX_RULES = {
   [[match zenoNumber "\<0[xX][0-9a-fA-F_]\+\>"]],
   [[match zenoNumber "\<0[bB][01_]\+\>"]],
   [[match zenoNumber "\<0[oO][0-7_]\+\>"]],
-  [[match zenoNumber "\<[0-9][0-9_]*\(\.[0-9][0-9_]*\)\=\([eE][+-]\=[0-9]\+\)\="]],
+  [[match zenoNumber ]]
+    .. [["\<[0-9][0-9_]*\(\.[0-9][0-9_]*\)\=\([eE][+-]\=[0-9]\+\)\="]],
   [[match zenoEscape contained "\\[ntr0\\\"']"]],
-  [[region zenoPlaceholder contained matchgroup=zenoBrace start="{" end="}" oneline contains=zenoNumber,zenoCall,zenoWord,zenoConstant]],
+  [[region zenoPlaceholder contained matchgroup=zenoBrace start="{" ]]
+    .. [[end="}" oneline ]]
+    .. [[contains=zenoNumber,zenoCall,zenoWord,zenoConstant]],
   [[region zenoText start=+"+ skip=+\\.+ end=+"+ oneline contains=zenoEscape]],
   [[region zenoText start=+'+ skip=+\\.+ end=+'+ oneline contains=zenoEscape]],
-  [[region zenoText start=+\<f"+ skip=+\\.+ end=+"+ oneline contains=zenoEscape,zenoPlaceholder]],
-  [[region zenoText start=+\<f'+ skip=+\\.+ end=+'+ oneline contains=zenoEscape,zenoPlaceholder]],
+  [[region zenoText start=+\<f"+ skip=+\\.+ end=+"+ oneline ]]
+    .. [[contains=zenoEscape,zenoPlaceholder]],
+  [[region zenoText start=+\<f'+ skip=+\\.+ end=+'+ oneline ]]
+    .. [[contains=zenoEscape,zenoPlaceholder]],
   [[match zenoComment "#.*$" contains=@Spell]],
-  [[region zenoInline matchgroup=zenoInlineEdge start="^\z(\s*\).*\<inline\s\+\h\w*\s*{\s*$" end="^\z1}\s*$" keepend]],
+  [[region zenoInline matchgroup=zenoInlineEdge ]]
+    .. [[start="^\z(\s*\).*\<inline\s\+\h\w*\s*{\s*$" end="^\z1}\s*$" ]]
+    .. [[keepend]],
 }
 
 ---@type table<string, string>
@@ -53,12 +60,18 @@ vim.api.nvim_create_autocmd('Syntax', {
   pattern = lang_name,
   callback = function(args)
     if vim.b[args.buf].current_syntax then return end
+
     for _, rule in ipairs(SYNTAX_RULES) do
       vim.cmd('syntax ' .. rule)
     end
+
     for group, link in pairs(HIGHLIGHT_LINKS) do
-      vim.api.nvim_set_hl(0, group, { link = link, default = true })
+      vim.api.nvim_set_hl(0, group, {
+        link = link,
+        default = true,
+      })
     end
+
     vim.b[args.buf].current_syntax = lang_name
   end,
 })

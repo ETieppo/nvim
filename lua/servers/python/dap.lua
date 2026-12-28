@@ -10,7 +10,8 @@ dap.record_dap {
       {
         cmd = 'debugpy',
         check_cmd = 'python3 -c "import debugpy"',
-        install_command = 'python3 -m pip install --user --break-system-packages debugpy',
+        install_command = 'python3 -m pip install --user '
+          .. '--break-system-packages debugpy',
         os = {
           linux = 'python-debugpy',
           windows = 'python -m pip install debugpy',
