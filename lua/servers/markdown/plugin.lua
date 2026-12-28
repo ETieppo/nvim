@@ -1,5 +1,8 @@
 local plugins = require 'deps.plugins'
 local LOCAL_REPOSITORY = vim.fs.normalize '~/scaled_markdown.nvim'
+local p = require('core.theme.loader').get_theme_colors()
+
+if not p then return end
 
 plugins.record {
   'etieppo/scaled_markdown',
@@ -14,12 +17,13 @@ plugins.record {
     mods = {
       images = {},
       heading = {
+        fg = { p.keyword, p.keywordAlt },
         typeface = { font = 'Iceland Nerd Font:regular' },
         graphics = { font = 'Iceland Nerd Font:regular' },
       },
       inline_code = {
-        bg = { '#00f6f4', '#9fe2ed' },
-        fg = { '#000000' },
+        bg = { p.ornamentInactiveBg },
+        fg = { p.ornamentInactiveFg },
       },
     },
   },
