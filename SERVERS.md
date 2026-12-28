@@ -111,13 +111,13 @@ depends_on = { toolchain = 'java', version = '21' }
 
 ## Which install command runs
 
-> The first match wins: the OS key (`macos` or `linux`, then `unix`, or `windows`), then `release`, then `git`, then `archive` (none of the three runs on Windows), then `install_command`, then `cmd`. The three share one temporary folder per dep, inside a subshell: it is removed even when a step fails, and no `cd` or variable leaks into the next dep. `git` shallow-clones `github.com/<repo>` there. `archive` downloads and extracts its `url` (`.tar.gz`/`.tgz` with tar, anything else with unzip) there. Both then run `build_command` inside that folder. `release` downloads into the temporary folder and extracts into `stdpath('data')/debug-adapters/<cmd>`. A value with spaces or shell characters runs as is. A plain word goes to the package manager as `name`, then `name-git`, then `name-bin` (which asks first). When nothing resolves, the dep is reported as needing manual intervention.
+> The first match wins: the OS key (`macos` or `linux`, then `unix`, or `windows`), then `release`, then `git`, then `archive` (none of the three runs on Windows), then `install_command`, then `cmd`. The three share one temporary folder per dep, inside a subshell: it is removed even when a step fails, and no `cd` or variable leaks into the next dep. `git` shallow-clones `github.com/<repo>` there. `archive` downloads and extracts its `url` (`.tar.gz`/`.tgz` with tar, anything else with unzip) there. Both then run `build_command` inside that folder, and the `cmd` binary found in `bin_subdir` is copied to `~/.local/bin` (an `archive` with nothing to build defaults to its root). `release` downloads into the temporary folder and extracts into `stdpath('data')/debug-adapters/<cmd>`. A value with spaces or shell characters runs as is. A plain word goes to the package manager as `name`, then `name-git`, then `name-bin` (which asks first). When nothing resolves, the dep is reported as needing manual intervention.
 
 ```lua
 { cmd = 'zvm', os = { unix = 'curl https://www.zvm.app/install.sh | bash' } }
 { cmd = 'glslangValidator', install_command = 'glslang' }
 { cmd = 'glsl_analyzer', git = { repo = 'nolanderc/glsl_analyzer', build_command = 'zig build install --prefix "$HOME/.local"' } }
-{ cmd = 'soloist', archive = { url = 'https://…/soloist_release_osx_arm64.tar.gz', build_command = 'install -m 755 soloist "$HOME/.local/bin/soloist"' } }
+{ cmd = 'soloist', archive = { url = 'https://…/soloist_release_osx_arm64.tar.gz' } }
 ```
 
 ## Missing even with the binary installed

@@ -6,14 +6,10 @@ fmt.record_fmt {
     {
       depends_on = 'rebar3',
       os = { macos = 'erlfmt' },
-      push_to_path = { linux = '.local/bin' },
       git = {
         repo = 'WhatsApp/erlfmt',
-        build_command = table.concat({
-          'rebar3 as release escriptize',
-          'mkdir -p "$HOME/.local/bin"',
-          'install -m 755 _build/release/bin/erlfmt "$HOME/.local/bin/erlfmt"',
-        }, ' && '),
+        build_command = 'rebar3 as release escriptize',
+        bin_subdir = '_build/release/bin',
       },
     },
   },

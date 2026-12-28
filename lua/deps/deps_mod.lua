@@ -24,10 +24,12 @@ local helpers = require 'utils.helpers'
 ---@class GitProps
 ---@field repo string
 ---@field build_command string
+---@field bin_subdir? string
 
 ---@class ArchiveProps
 ---@field url string
----@field build_command string
+---@field build_command? string
+---@field bin_subdir? string
 
 ---@class DependsOnProps
 ---@field toolchain string
@@ -78,6 +80,8 @@ local HYPHEN_VERSION_RANGE_PATTERN = '%s%-%s'
 local MAJOR_VERSION_PLACEHOLDER_PATTERN = '{([^{}]*)major}'
 local VERSION_PART_COUNT = 3
 local RELEASES_DIR_NAME = 'debug-adapters'
+local BINARY_INSTALL_TEMPLATE =
+  'mkdir -p "$HOME/.local/bin" && install -m 755 %s/%s "$HOME/.local/bin"'
 local ARCHIVE_DOWNLOAD_STEPS = {
   'curl -fsSL -o "$temporary_dir/archive" "$url"',
   'case "$url" in *.tar.gz|*.tgz) tar -xzf "$temporary_dir/archive" -C "$dir" ;; *) unzip -q "$temporary_dir/archive" -d "$dir" ;; esac',
@@ -313,15 +317,22 @@ local function get_release_dir(cmd)
 end
 
 ---@param steps string[]
----@param build_command? string
+---@param source? GitProps|ArchiveProps
+---@param cmd? string
 ---@return string
-local function build_temporary_dir_command(steps, build_command)
-  if build_command then
-    steps = vim.list_extend(vim.list_slice(steps), {
-      'cd "$temporary_dir"',
-      build_command,
-    })
+local function build_temporary_dir_command(steps, source, cmd)
+  if source then
+    steps = vim.list_extend(vim.list_slice(steps), { 'cd "$temporary_dir"' })
+    if source.build_command then table.insert(steps, source.build_command) end
+
+    if source.bin_subdir or not source.build_command then
+      table.insert(
+        steps,
+        BINARY_INSTALL_TEMPLATE:format(source.bin_subdir or '.', cmd)
+      )
+    end
   end
+
   return '(temporary_dir=$(mktemp -d) && '
     .. table.concat(steps, ' && ')
     .. '; steps_status=$?; rm -rf "$temporary_dir"; exit "$steps_status")'
@@ -356,22 +367,24 @@ local function build_release_command(cmd, release)
   return build_temporary_dir_command(steps)
 end
 
+---@param cmd string
 ---@param git GitProps
 ---@return string
-local function build_git_command(git)
+local function build_git_command(cmd, git)
   return build_temporary_dir_command({
     ('git clone --depth 1 https://github.com/%s.git "$temporary_dir"'):format(
       git.repo
     ),
-  }, git.build_command)
+  }, git, cmd)
 end
 
+---@param cmd string
 ---@param archive ArchiveProps
 ---@return string
-local function build_archive_command(archive)
+local function build_archive_command(cmd, archive)
   local steps = { ("url='%s'"):format(archive.url), 'dir="$temporary_dir"' }
   vim.list_extend(steps, ARCHIVE_DOWNLOAD_STEPS)
-  return build_temporary_dir_command(steps, archive.build_command)
+  return build_temporary_dir_command(steps, archive, cmd)
 end
 
 ---@param dep DepProps
@@ -386,8 +399,8 @@ local function select_instruction(dep, environment)
 
   if environment.os_name ~= OsNameEnum.windows then
     if dep.release then return build_release_command(dep.cmd, dep.release) end
-    if dep.git then return build_git_command(dep.git) end
-    if dep.archive then return build_archive_command(dep.archive) end
+    if dep.git then return build_git_command(dep.cmd, dep.git) end
+    if dep.archive then return build_archive_command(dep.cmd, dep.archive) end
   end
   return dep.install_command or dep.cmd
 end

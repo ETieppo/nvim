@@ -94,7 +94,6 @@ if profile.is_max_profile() then
           url = ('https://soloist-builds.spotifycdn.com/soloist_release_%s.tar.gz'):format(
             archive
           ),
-          build_command = 'mkdir -p "$HOME/.local/bin" && install -m 755 soloist "$HOME/.local/bin/soloist"',
         },
       },
       {
