@@ -7,7 +7,6 @@ lsp.record_lsp {
   root_markers = { 'dune-project', 'dune-workspace', 'esy.json', '.git' },
   deps = {
     {
-      cmd = 'ocamllsp',
       depends_on = 'ocaml',
       install_command = ('opam install --switch %s ocaml-lsp-server -y'):format(
         toolchain.DEFAULT_SWITCH

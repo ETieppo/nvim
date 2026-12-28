@@ -6,7 +6,6 @@ lsp.record_lsp {
   filetypes = { lang_name },
   deps = {
     {
-      cmd = 'kotlin-lsp',
       os = { macos = 'brew install --cask kotlin-lsp' },
     },
   },

@@ -10,7 +10,6 @@ lsp.record_lsp {
   root_markers = { 'superbol.toml', '.git' },
   deps = {
     {
-      cmd = 'superbol-free',
       depends_on = 'opam',
       git = {
         repo = 'OCamlPro/superbol-studio-oss',

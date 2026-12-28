@@ -13,7 +13,6 @@ lsp.record_lsp {
   },
   deps = {
     {
-      cmd = 'haskell-language-server-wrapper',
       depends_on = 'ghc',
       install_command = 'ghcup install hls --set recommended',
     },

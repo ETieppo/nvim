@@ -4,7 +4,6 @@ local toolchain = require 'servers.glsl.toolchain'
 lsp.record_lsp {
   deps = {
     {
-      cmd = 'glsl_analyzer',
       depends_on = { toolchain = 'zig', version = '^0.14' },
       git = {
         repo = 'nolanderc/glsl_analyzer',

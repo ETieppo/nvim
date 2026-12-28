@@ -6,7 +6,6 @@ lsp.record_lsp {
   root_markers = { 'config.nims', 'nim.cfg', '.git' },
   deps = {
     {
-      cmd = 'nimlangserver',
       depends_on = 'nimble',
       install_command = 'nimble install -y nimlangserver',
       push_to_path = '.nimble/bin',
