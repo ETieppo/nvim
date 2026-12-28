@@ -5,7 +5,7 @@ local deps_mod = require 'deps.deps_mod'
 
 ---@class LangDepsProps
 ---@field lang? string
----@field short? string
+---@field short? string|string[]
 ---@field depends_on? DependsOnReferencesProps
 ---@field deps? DepProps[]
 ---@field treesitter? string|string[]

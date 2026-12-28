@@ -8,7 +8,7 @@ local helpers = require 'utils.helpers'
 
 ---@class LangToolchainProps
 ---@field toolchain? boolean
----@field short? string
+---@field short? string|string[]
 ---@field lsp? string
 ---@field filetypes? string[]
 ---@field depends_on? DependsOnReferencesProps

@@ -217,7 +217,8 @@ function M.warn_missing_lang_deps(filetype, buffer)
         title = 'Lang',
         subject = lang.lang,
         missing_deps = deps_mod.find_missing(resolution.deps),
-        install_command = ':Lang i ' .. (lang.short or lang.lang),
+        install_command = ':Lang i '
+          .. (helpers.ensure_list(lang.short)[1] or lang.lang),
       }
     end
   end

@@ -9,7 +9,7 @@
 ---@field run fun(param: any|nil)
 
 ---@class NamedEntryProps
----@field short? string
+---@field short? string|string[]
 
 local M = {}
 
@@ -41,7 +41,9 @@ function M.find_by_name_or_short(entries, name_or_short)
   if entries[name_or_short] then return entries[name_or_short] end
 
   for _, entry in pairs(entries) do
-    if entry.short == name_or_short then return entry end
+    if vim.list_contains(M.ensure_list(entry.short), name_or_short) then
+      return entry
+    end
   end
 
   return nil
