@@ -16,6 +16,7 @@ lsp.record_lsp {
   },
   filetypes = { 'cobol' },
   root_markers = { 'superbol.toml', '.git' },
+  on_attach = function(_, buffer) vim.bo[buffer].syntax = 'OFF' end,
   deps = {
     {
       depends_on = 'opam',
