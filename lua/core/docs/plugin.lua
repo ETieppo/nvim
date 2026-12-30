@@ -131,6 +131,11 @@ local function open_doc_entry(entry)
   local path = require('core.telescope.picker'):readonly(entry.file)
   if not path or not entry.fragment then return path end
 
+  local heading_pattern = '\\v^#+ \\V'
+    .. vim.fn.escape(entry.name, '\\'):gsub('[^%w%s\\]', '\\\\\\?%0')
+    .. '\\v\\s*$'
+  if vim.fn.search(heading_pattern, 'cw') > 0 then return path end
+
   local encoded_fragment = entry.fragment:gsub(
     FRAGMENT_UNSAFE_CHAR_PATTERN,
     function(char) return ('%%%02X'):format(char:byte()) end
@@ -199,17 +204,30 @@ local function resolve_ensure_installed()
 end
 
 ---@return table<string, string>
-local function get_plugin_doc_directories()
+local function get_doc_directories()
+  local docs_registry = require 'core.docs.registry'
   local lazy_plugins = require('lazy.core.config').plugins
+  ---@type table<string, boolean>
+  local installed_docs = {}
+  for _, slug in ipairs(require('devdocs').GetInstalledDocs()) do
+    installed_docs[get_doc_base_name(slug)] = true
+  end
   ---@type table<string, string>
   local directories = {}
   for name, lang in pairs(require('core.toolchain.index').get_langs()) do
     local plugin_docs = lang.plugin_docs
+    local has_installed_doc = vim
+      .iter(docs_registry.get_lang_docs(name, lang.doc))
+      :any(
+        function(doc) return installed_docs[get_doc_base_name(doc)] == true end
+      )
     if plugin_docs and lazy_plugins[plugin_docs.plugin] then
       directories[name] = vim.fs.joinpath(
         lazy_plugins[plugin_docs.plugin].dir,
         plugin_docs.directory
       )
+    elseif not has_installed_doc then
+      directories[name] = lang.docs_directory
     end
   end
   return directories
@@ -221,14 +239,15 @@ local function pick_buffer_doc(steps)
   local toolchain_index = require 'core.toolchain.index'
   local langs = toolchain_index.get_langs()
   local available_docs = vim.list_extend(
-    vim.tbl_keys(get_plugin_doc_directories()),
+    vim.tbl_keys(get_doc_directories()),
     require('devdocs').GetInstalledDocs()
   )
   ---@type table<string, boolean>
   local doc_names = { [filetype] = true }
   for _, name in ipairs(toolchain_index.get_langs_by_filetype()[filetype] or {}) do
+    doc_names[name] = true
     for _, doc in
-      ipairs(require('utils.helpers').ensure_list(langs[name].doc or name))
+      ipairs(require('core.docs.registry').get_lang_docs(name, langs[name].doc))
     do
       doc_names[doc] = true
     end
@@ -250,11 +269,11 @@ end
 ---@return string|nil path
 local function open_doc(doc)
   local picker = require 'core.telescope.picker'
-  local plugin_doc_directory = get_plugin_doc_directories()[doc]
-  if plugin_doc_directory then
+  local doc_directory = get_doc_directories()[doc]
+  if doc_directory then
     return picker:readonly {
       prompt = ('Docs (%s)'):format(doc),
-      cwd = plugin_doc_directory,
+      cwd = doc_directory,
     }
   end
 
@@ -267,7 +286,7 @@ end
 ---@param doc string
 ---@return string
 local function get_doc_directory(doc)
-  return get_plugin_doc_directories()[doc] or require('devdocs').GetDocDir(doc)
+  return get_doc_directories()[doc] or require('devdocs').GetDocDir(doc)
 end
 
 local function search_doc() pick_buffer_doc { open_doc } end

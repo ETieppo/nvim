@@ -30,7 +30,7 @@ local recorded_filetypes = {}
 ---@param lang LangDepsProps
 function M.record_toolchain(lang)
   local lang_name = lang.lang or utils_helpers.get_caller_directory_name()
-  docs_mod.record_docs(utils_helpers.ensure_list(lang.doc or lang_name))
+  docs_mod.record_docs(docs_mod.get_lang_docs(lang_name, lang.doc))
 
   for _, treesitter_name in
     ipairs(utils_helpers.ensure_list(lang.treesitter or lang_name))

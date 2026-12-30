@@ -61,6 +61,19 @@ filetypes = toolchain.filetypes
 return { toolchain = false, filetypes = { 'css', 'scss', 'less' }, doc = { 'tailwindcss' } }
 ```
 
+## Where the docs come from
+
+> The first source available wins: the `plugin_docs` directory of an installed plugin, then the installed DevDocs of `doc` (default: the folder name), then the `docs/` folder inside the language folder. Docs versioned with this config live only in that folder, and it needs no field in `toolchain.lua`: creating it is enough. `docs_ignore` only stops the DevDocs download, so set it when DevDocs has nothing for the language.
+
+```
+servers/glsl/docs/builtins.md
+```
+
+```lua
+doc = 'gnu_cobol'
+plugin_docs = { plugin = 'blood', directory = 'docs/guide' }
+```
+
 ## Every `record_*` must be called from the language folder
 
 > The language is the folder name of the calling file. A `record_*` call made from a helper in another folder records into that helper's folder name.

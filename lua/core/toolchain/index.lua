@@ -25,6 +25,7 @@ local helpers = require 'utils.helpers'
 ---@class LangIndexEntryProps : LangToolchainProps
 ---@field name string
 ---@field modules string[]
+---@field docs_directory? string
 
 ---@class LangIndexCacheProps
 ---@field signature table<string, string>
@@ -40,6 +41,7 @@ local CACHE_FILE =
   vim.fs.joinpath(vim.fn.stdpath 'cache', 'lang_toolchain_index.json')
 local TOOLCHAIN_MODULE_NAME = 'toolchain'
 local TOOLCHAIN_FILE_NAME = TOOLCHAIN_MODULE_NAME .. '.lua'
+local DOCS_DIRECTORY_NAME = 'docs'
 local LUA_EXTENSION = '.lua'
 local FILETYPE_EVENT = 'FileType'
 local CONSTANT_KEY_PATTERN = '^[%u%d_]+$'
@@ -125,8 +127,14 @@ end
 local function build_entry(name)
   local toolchain =
     require(table.concat({ SERVERS_MODULE, name, TOOLCHAIN_MODULE_NAME }, '.')) --[[@as LangToolchainProps]]
+  local docs_directory =
+    vim.fs.joinpath(SERVERS_DIRECTORY, name, DOCS_DIRECTORY_NAME)
   ---@type LangIndexEntryProps
-  local entry = { name = name, modules = list_trigger_modules(name) }
+  local entry = {
+    name = name,
+    modules = list_trigger_modules(name),
+    docs_directory = vim.uv.fs_stat(docs_directory) and docs_directory or nil,
+  }
   for key, value in pairs(toolchain) do
     if not key:match(CONSTANT_KEY_PATTERN) then entry[key] = value end
   end
